@@ -1,0 +1,119 @@
+# Build log
+
+Do the next unchecked step. Stop where it says stop. Tick the box, append to Notes, and tell her what to look at.
+
+Steps are separately reviewable on purpose. Finishing two in one session is worse than finishing one, because the review is where problems get caught cheaply.
+
+---
+
+## [ ] 1 — Schema and import
+
+Supabase schema per PRD §5. Import the nine digests in `fixtures/digests/` into `digests`, seeding `item_state` rows. Render one imported edition as a static page — ugly is fine, it exists to prove the data round-trips.
+
+**Report which fixtures didn't validate and why. Never coerce one to make the import pass** — the set spans a v1.0 → v1.1 schema change (the earliest predate `tag`, `shipped[]`, `held[]`; none have `landscape`), and how that's handled decides whether her archive survives.
+
+**Stop after:** the import result and one rendered edition. No app shell, no pipeline.
+
+**Notes:**
+
+---
+
+## [ ] 2 — Reader, read-only
+
+All four public routes from PRD §9.1 (`/`, `/weekly`, `/d/[id]`, `/archive`) rendering from Supabase. Design per PRD §9.5 and `design/`. Deploy to Vercel.
+
+No interactivity — no thumbs, no Keep/Remove, no quiz. Links and navigation only.
+
+**Stop after:** it's deployed and she's read it on her phone.
+
+**Notes:**
+
+---
+
+## [ ] 3 — Pipeline, manual trigger
+
+All stages per PRD §7: fetch → extract → select+write → validate → carry → persist. Inngest function, triggered by hand from the dashboard. No cron yet.
+
+`validateDigest()` is load-bearing — build it carefully, with the retry-on-failure loop that feeds the error text back to the model twice. It's the only thing enforcing rules that took two weeks to settle.
+
+**This is the kill point.** Run it three days running and read the output next to the v1 editions in `fixtures/`. The question is not "did it run," it's "would she open this tomorrow." Check specifically: does every item lead with significance or just restate the news; is the source mix genuinely spread or has it collapsed back to lab blogs; are all source URLs real. If quality dropped against v1, fix the prompt or the select-stage model before anything gets scheduled.
+
+Expect several rounds here. That's the work, not a setback.
+
+**Stop after:** three manual runs she's read and signed off on.
+
+**Notes:**
+
+---
+
+## [ ] 4 — Schedule it
+
+Turn on the Inngest cron: `30 10 * * 1-5` daily, `0 11 * * 0` weekly. Note the DST trap in PRD §7 — those are 6:30/7:00 Eastern during EDT and shift an hour when EST starts in November.
+
+Source health per `SOURCES.md`: per-source status codes into `runs`, and any source failing three consecutive runs named once in the footer.
+
+**This is the actual finish line.** Everything before it is preparation for being able to trust it.
+
+**Stop after:** a full week of untouched runs. Then — and only then — she deletes the two Cowork scheduled tasks. Not earlier; she'd be without a digest during the switch.
+
+**Notes:**
+
+---
+
+## [ ] 5 — State sync
+
+Thumbs (with the three reasons), Done, Keep, Remove writing to `item_state`. The select stage reads thumbs as ranking signal, honouring the exploration floor in PRD §8.0b. The 60-day expiry sweep.
+
+This is when the filter starts learning. Everything before it is a static pipeline.
+
+**Stop after:** a tap on her phone visibly changes `item_state`.
+
+**Notes:**
+
+---
+
+## [ ] 6 — PWA and push
+
+Manifest, service worker, offline caching of the last ~10 editions, the first-run screen (`design/first-run.html`), web push at ~6:30am Eastern.
+
+Two hard iOS constraints from PRD §9.2 that shape the UX: push only works once it's on the home screen, and the permission prompt must be triggered by a tap. Detect `display-mode: standalone` before offering notifications.
+
+One push per edition, body is the top headline. **No badge, ever.** A failed push writes to `runs.notes` and never blocks the run.
+
+**Stop after:** it's on her home screen and a notification arrived.
+
+**Notes:**
+
+---
+
+## [ ] 7 — Weekly
+
+Diagram with explicit `mode` (`week` vs `concept`), five-question quiz, the task. Short answers get a model call that grades and explains why — that needs a small authenticated API route, the same piece of work as step 5.
+
+**Stop after:** one real Sunday edition.
+
+**Notes:**
+
+---
+
+## [ ] 8 — Admin, if worth it
+
+`/admin` for editing `pipeline_docs` and viewing `runs`. PRD §13 flags this as genuinely optional — editing `prompts/` in git and re-seeding on deploy is fine and is one less surface. Ask her before building it.
+
+**Notes:**
+
+---
+
+## Verify once, early
+
+Probed from a sandbox with narrower egress than Vercel. Re-check and update `SOURCES.md`:
+
+- `github.com` release feeds and `github.com/trending` — 403 from the probe environment, likely fine from Vercel. Worth real effort; a release feed is the cleanest `shipped[]` source there is.
+- `public.api.bsky.app` — connection dropped twice, needs no auth, probably egress.
+- `buttondown.com/ainews/rss` — resolves, but its latest entry says "We have moved!!". Find the new URL or drop it.
+
+## Deferred on purpose
+
+- **X/Twitter.** PRD §7.2 — priced and decided against for v1. Willison, HN and The Zvi already function as X aggregators at about a day's lag, and §2 says this isn't real-time. Revisit after a month with data from the run log.
+- **Audio.** Out of scope. `digests.audio_url` costs nothing to leave room for.
+- **Web-wide convergence via Exa/Parallel.** Convergence is Hacker-News-shaped today. Worth doing, not first.

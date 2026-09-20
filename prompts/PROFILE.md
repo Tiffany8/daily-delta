@@ -1,32 +1,47 @@
 # Tiffany — context the pipeline may rely on
 
-The pipeline may only assert things about your work that appear in this file. Anything else must be phrased conditionally ("if you force tool use via tool_choice…") or left out. Edit freely; the pipeline reads it every run.
+The pipeline may only assert things about your work that appear in this file. Anything not here gets phrased conditionally or left out.
 
-## Confirmed (from you)
+**This file works fine as-is. Nothing below the Confirmed section is required.** The "Could be sharper" list is an optimization, not a prerequisite — leave it empty forever and the digest still works, it just says "if you force tool use via `tool_choice`…" where it could have said "you do, so…". Do not block a build step on filling it in, and do not nag about it.
 
-- Senior Software Engineer at Super.com; informal lead on your MAT.
-- Own Policy Assistant (formerly Watson): a protocol-orchestration / agent-copilot platform on the Claude API. Backend concept is being renamed from "workflows" to "protocols".
+## Confirmed
+
+- Senior Software Engineer at Super.com; informal lead on her MAT.
+- Owns Policy Assistant (formerly Watson): a protocol-orchestration / agent-copilot platform on the Claude API. Backend concept renamed from "workflows" to "protocols".
 - Stack: Python backend, React/MUI frontend. Claude Code and Cowork daily.
-- DotTif Labs: indie products (Prise, ProxyFlow, CareIntel Lite, Sis) and blog.tiffanyphd.dev.
+- DotTif Labs: indie products (Prise, ProxyFlow, CareIntel Lite, Sis) and blog.tiffanyphd.dev — a Ghost site called Lab Notebook.
 - Ph.D. in cancer biology; came to software from healthcare/biotech.
 
-## Unknown — fill in or grant repo access (each one changes what the digest can say)
+## How to write when something isn't here
+
+This is the default and it is a perfectly good one:
+
+- Name the general practice, not her instance of it: "if you pin a model version…", "teams running multi-turn agent sessions…"
+- Use the conditional: "if Policy Assistant injects per-turn context into the system prompt, this is the constraint to test against."
+- **Never guess.** A wrong assertion about her code costs far more trust than a vague one. v1 lost her confidence by confidently describing Policy Assistant internals it had invented.
+- Mention the gap **at most once a month** in `footer_note`, and only if it actually cost something that week. Never per item, never per run.
+
+## Could be sharper (entirely optional)
+
+Each line, if known, lets the digest stop hedging on a class of items:
 
 - Which Claude model(s) Policy Assistant calls, and whether it's pinned or on latest.
-- Whether it uses `tool_choice: any/tool`, assistant prefill, temperature, or edits earlier turns — the Fable 5.1 breaking changes only matter if yes.
-- Whether you use prompt caching, structured outputs, the Files API, or Managed Agents.
-- How agents in Policy Assistant get network/tool access (sandbox story).
-- Your CLAUDE.md / skills setup for Claude Code — what's loaded, what's custom.
-- What you're actively building this month.
+- Whether it uses `tool_choice: any/tool`, assistant prefill, temperature, or edits earlier turns.
+- Whether it uses prompt caching, structured outputs, the Files API, or Managed Agents.
+- How agents in Policy Assistant get network/tool access.
+- Her CLAUDE.md / skills setup for Claude Code.
+
+## The zero-effort way to fill that in, if ever
+
+Don't answer these by hand. In a Claude Code session **inside the Policy Assistant repo**, run something like:
+
+> Read this codebase and write `CONTEXT.md`: which Claude models are called and whether pinned, whether we use tool_choice / prefill / temperature / prompt caching / structured outputs / Files API / Managed Agents, and how agents get network and tool access. Facts only, cite the file for each. If something isn't determinable from the code, say "not determinable" rather than guessing.
+
+Then paste its output under "Confirmed" here. Five minutes of a session reading code beats twenty minutes of introspection, and it's accurate. **Optional. Do it when you feel like it or never.**
 
 ## Interests beyond work (drives "interesting", not just "actionable")
 
-- How frontier labs actually use agents day to day; what "agent-heavy engineering" looks like in practice.
-- Evals as a discipline (Hamel's lane).
+- How frontier labs actually use agents day to day; what agent-heavy engineering looks like in practice.
+- Evals as a discipline.
 - Agent safety and sandboxing as engineering problems, not policy.
 - Model economics: effort levels, caching, cost per task.
-- (add yours)
-
-## Repo access — the better fix
-
-Two routes once you're ready: link this session to your computer and connect the Policy Assistant repo folder (the pipeline greps it at run time — read-only), or add a `CONTEXT.md` you regenerate from the repo weekly. Either makes the "Unknown" section disappear.
