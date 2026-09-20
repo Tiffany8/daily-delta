@@ -44,7 +44,9 @@ async function main() {
   results.sort((a, b) => SOURCES.findIndex((s) => s.id === a.id) - SOURCES.findIndex((s) => s.id === b.id));
 
   const sourcesOk = results.filter((r) => r.status === 200).map((r) => r.id);
-  const sourcesBad = results.filter((r) => r.status !== 200).map((r) => `${r.id}:${r.status}`);
+  const sourcesBad = results
+    .filter((r) => r.status !== 200 && r.status !== "skipped")
+    .map((r) => `${r.id}:${r.status}`);
   console.log(`\nsources: ${sourcesOk.length} ok, ${sourcesBad.length} bad${sourcesBad.length ? ` (${sourcesBad.join(", ")})` : ""}\n`);
 
   const carriedPreview: Item[] = kind === "daily" ? await computeCarry([]) : [];

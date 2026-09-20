@@ -124,12 +124,65 @@ async function usedItemIds(): Promise<Set<string>> {
   return new Set(rows.map((r: any) => r.item_id));
 }
 
-export async function selectAndWrite(opts: {
+// The mechanical contract (PRD §6), inlined because the first live run proved
+// the point: PIPELINE_PROMPT.md says "the schema in PRD §6" without containing
+// it, and the select model invented its own field shapes three attempts
+// running. Judgment lives in pipeline_docs; the schema is plumbing and lives
+// here, next to the validator that enforces it.
+const SCHEMA_SPEC = `## Exact output schema (v1.1 — every field name and shape matters)
+
+{
+  "id": "<date>-<kind>", "type": "daily|weekly", "date": "YYYY-MM-DD",
+  "items": [ /* Item, see below */ ],
+  "shipped": [ { "id": "kebab-id", "line": "one compact sentence", "action": null, "sources": [ { "name", "url", "date" } ] } ],
+  "held":    [ { "id": "kebab-id", "note": "one line — what it is and why it can wait for Sunday" } ],
+  "footer_note": null,
+  "run_log": "one audit line",
+  "diagram": null, "quiz": null, "task": null   // daily; weekly fills these per the prompt
+}
+
+// Item — all of these fields, exactly these names:
+{
+  "id": "kebab-case-slug",
+  "tag": "shift|lesson|technique|debate|landscape",
+  "headline": "under 12 words",
+  "why_it_matters": "2-3 sentences: significance first, then what it touches for her",
+  "topic": "prompting|models|agents|tooling|research|industry",
+  "tier": 1,                        // 1 | 1.5 (curated video) | 2 — number, never rendered
+  "convergence": 3,                 // number of distinct independent domains discussing it
+  "primer": null,                   // or { "term": "...", "text": ["para", "para"] }
+  "media": null,                    // or { "kind": "video", "url": "...", "thumb": "", "minutes": 12, "channel": "..." }
+  "sources": [ { "name": "Source name", "url": "https://…", "date": "YYYY-MM-DD" } ],
+  "action": { "kind": "none" },
+  "diagram": null,
+  "quiz_worthy": false,
+  "first_seen": "<digest id>", "carry_count": 0, "mastery": "unseen"
+}
+
+// action — exactly one of these three shapes:
+{ "kind": "none" }
+{ "kind": "change", "target": "your repos", "steps": ["…"], "est_minutes": 10 }
+{ "kind": "read", "url": "https://…", "est_minutes": 15, "highlights": ["3-5 bullets of substance"], "why_read_anyway": "what the original has that these can't" }
+
+Sources are objects with name+url+date, never bare strings. Tier and convergence are numbers on every item. No extra fields, no renamed fields.`;
+
+/** Everything the model calls need, precomputed once — JSON-serializable so
+ *  it can live in an Inngest step result. */
+export interface SelectContext {
+  digestId: string;
+  kind: DigestKind;
+  system: string;
+  initialUser: string;
+  corpusUrls: string[]; // normalized URLs present in the fetched material
+  existingIds: string[];
+}
+
+export async function buildSelectContext(opts: {
   kind: DigestKind;
   date: string; // YYYY-MM-DD, America/New_York
   results: SourceResult[];
   carriedIds: string[];
-}): Promise<Selection> {
+}): Promise<SelectContext> {
   const [docs, recent, thumbsJson, existingIds] = await Promise.all([
     loadDocs(),
     recentDigests(),
@@ -158,7 +211,9 @@ ${docs.profile}`;
 
   const userMsg = `Today is ${opts.date}. This is a **${opts.kind}** run. The digest id is "${digestId}".
 
-Return ONE JSON object matching the schema in the prompt — no prose, no code fences.
+Return ONE JSON object matching the schema below — no prose, no code fences.
+
+${SCHEMA_SPEC}
 
 Mechanical requirements (the validator enforces these):
 - "id": "${digestId}", "type": "${opts.kind}", "date": "${opts.date}".
@@ -189,45 +244,81 @@ ${thumbsJson}
 
 ${bundle}`;
 
-  const messages: { role: "user" | "assistant"; content: string }[] = [{ role: "user", content: userMsg }];
+  return {
+    digestId,
+    kind: opts.kind,
+    system,
+    initialUser: userMsg,
+    corpusUrls: [...corpus],
+    existingIds: [...existingIds],
+  };
+}
+
+export type ChatMessage = { role: "user" | "assistant"; content: string };
+
+/** One select model call. In the Inngest function this is its own durable
+ *  step, so each validation attempt gets its own invocation and its own
+ *  timeout window — three attempts in one invocation is how run #1 hit 504. */
+export async function selectAttempt(ctx: SelectContext, messages: ChatMessage[]) {
+  // 32k leaves room for a reasoning pass before the JSON — 16k proved tight.
+  return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 32_000 });
+}
+
+export interface Evaluation {
+  digest: Digest | null;
+  errors: string[];
+  warnings: string[];
+}
+
+/** Deterministic: parse + validate + grounding + id-reuse. Safe outside a step. */
+export function evaluateReply(ctx: SelectContext, text: string): Evaluation {
+  const corpus = new Set(ctx.corpusUrls);
+  const existing = new Set(ctx.existingIds);
+  try {
+    const digest = parseJson(text);
+    const v = validateDigest(digest, ctx.kind);
+    const errors = [...v.errors, ...groundingErrors(digest, corpus)];
+    const dupes = (digest.items ?? [])
+      .map((it: any) => it?.id)
+      .filter((id: any) => typeof id === "string" && existing.has(id));
+    if (dupes.length)
+      errors.push(
+        `item id(s) already used by a previous edition: ${dupes.join(", ")} — if this is the same story it's a repeat (drop it); if it's new coverage, use a fresh id`
+      );
+    return { digest: errors.length ? null : (digest as Digest), errors, warnings: v.warnings };
+  } catch (e) {
+    return { digest: null, errors: [`reply was not parseable JSON: ${String(e).slice(0, 200)}`], warnings: [] };
+  }
+}
+
+export function retryMessage(errors: string[]): string {
+  return `validateDigest() rejected that. Fix every error and return the corrected, complete JSON object (no prose):\n\n${errors
+    .map((e) => `- ${e}`)
+    .join("\n")}`;
+}
+
+// The composed loop, for the CLI runner (no per-invocation timeout there).
+// The Inngest function drives the same pieces with one step per attempt.
+export async function selectAndWrite(opts: {
+  kind: DigestKind;
+  date: string;
+  results: SourceResult[];
+  carriedIds: string[];
+}): Promise<Selection> {
+  const ctx = await buildSelectContext(opts);
+  const messages: ChatMessage[] = [{ role: "user", content: ctx.initialUser }];
   let costUsd = 0;
   let lastErrors: string[] = [];
 
   // up to two retries with the error text in the prompt (PRD §6.1)
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const call = await callModel({ model: SELECT_MODEL, system, messages, maxOutputTokens: 16_000 });
+    const call = await selectAttempt(ctx, messages);
     costUsd += call.costUsd;
-
-    let digest: any;
-    let errors: string[] = [];
-    let warnings: string[] = [];
-    try {
-      digest = parseJson(call.text);
-      const v = validateDigest(digest, opts.kind);
-      errors = [...v.errors, ...groundingErrors(digest, corpus)];
-      warnings = v.warnings;
-      const dupes = (digest.items ?? [])
-        .map((it: any) => it?.id)
-        .filter((id: any) => typeof id === "string" && existingIds.has(id));
-      if (dupes.length)
-        errors.push(
-          `item id(s) already used by a previous edition: ${dupes.join(", ")} — if this is the same story it's a repeat (drop it); if it's new coverage, use a fresh id`
-        );
-    } catch (e) {
-      errors = [`reply was not parseable JSON: ${String(e).slice(0, 200)}`];
-    }
-
-    if (errors.length === 0) {
-      return { digest: digest as Digest, attempts: attempt, costUsd, warnings };
-    }
-    lastErrors = errors;
+    const ev = evaluateReply(ctx, call.text);
+    if (ev.digest) return { digest: ev.digest, attempts: attempt, costUsd, warnings: ev.warnings };
+    lastErrors = ev.errors;
     messages.push({ role: "assistant", content: call.text });
-    messages.push({
-      role: "user",
-      content: `validateDigest() rejected that. Fix every error and return the corrected, complete JSON object (no prose):\n\n${errors
-        .map((e) => `- ${e}`)
-        .join("\n")}`,
-    });
+    messages.push({ role: "user", content: retryMessage(ev.errors) });
   }
 
   throw new Error(`select+write failed validation after 3 attempts:\n${lastErrors.join("\n")}`);

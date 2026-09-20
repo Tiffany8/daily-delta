@@ -16,7 +16,13 @@ import { NonRetriableError } from "inngest";
 import { inngest } from "./client";
 import { SOURCES } from "../pipeline/sources";
 import { fetchAndExtract, type SourceResult } from "../pipeline/extract";
-import { selectAndWrite } from "../pipeline/select";
+import {
+  buildSelectContext,
+  selectAttempt,
+  evaluateReply,
+  retryMessage,
+  type ChatMessage,
+} from "../pipeline/select";
 import { computeCarry } from "../pipeline/carry";
 import { enrichThumbnails } from "../pipeline/enrich";
 import { startRun, persistDigest, closeRun, failOpenRuns } from "../pipeline/persist";
@@ -51,8 +57,9 @@ function makeDigestFunction(kind: DigestKind) {
       );
 
       const sourcesOk = results.filter((r) => r.status === 200).map((r) => r.id);
+      // "skipped" is an optional source without its key — neither ok nor bad
       const sourcesBad = results
-        .filter((r) => r.status !== 200)
+        .filter((r) => r.status !== 200 && r.status !== "skipped")
         .map((r) => `${r.id}:${r.status}`);
 
       // A gateway outage must fail loudly, not publish a manufactured quiet
@@ -73,14 +80,36 @@ function makeDigestFunction(kind: DigestKind) {
       const carriedPreview: Item[] =
         kind === "daily" ? await step.run("carry", () => computeCarry([])) : [];
 
-      const selection = await step.run("select-write", () =>
-        selectAndWrite({
-          kind,
-          date,
-          results,
-          carriedIds: carriedPreview.map((i) => i.id),
-        })
+      // select+write: the context build is one step, then each model attempt
+      // is its own step — its own invocation, its own 300s window. Run #1
+      // failed at exactly this seam: three sonnet attempts inside one step
+      // blew the function timeout.
+      const ctx = await step.run("select-context", () =>
+        buildSelectContext({ kind, date, results, carriedIds: carriedPreview.map((i) => i.id) })
       );
+
+      let selection: { digest: Digest; attempts: number; costUsd: number; warnings: string[] } | null =
+        null;
+      const messages: ChatMessage[] = [{ role: "user", content: ctx.initialUser }];
+      let selectCost = 0;
+      let lastErrors: string[] = [];
+      for (let attempt = 1; attempt <= 3 && !selection; attempt++) {
+        const call = await step.run(`select-attempt-${attempt}`, () => selectAttempt(ctx, messages));
+        selectCost += call.costUsd;
+        const ev = evaluateReply(ctx, call.text); // deterministic — safe outside a step
+        if (ev.digest) {
+          selection = { digest: ev.digest, attempts: attempt, costUsd: selectCost, warnings: ev.warnings };
+        } else {
+          lastErrors = ev.errors;
+          messages.push({ role: "assistant", content: call.text });
+          messages.push({ role: "user", content: retryMessage(ev.errors) });
+        }
+      }
+      if (!selection) {
+        throw new NonRetriableError(
+          `select+write failed validation after 3 attempts:\n${lastErrors.join("\n")}`
+        );
+      }
 
       // assemble: new items first, carried below, minus any id the model
       // used anyway. Deterministic code — safe outside a step.

@@ -11,8 +11,8 @@ const MAX_CHARS = 48_000; // per-source cap on what the extract model sees
 
 export interface FetchResult {
   id: string;
-  /** HTTP status, or 0 for a network/parse failure */
-  status: number;
+  /** HTTP status, 0 for a network/parse failure, or "skipped" (optional source, no key) */
+  status: number | "skipped";
   /** cleaned text (html), entry lines (rss/structured), or empty on failure */
   text: string;
   error?: string;
@@ -239,6 +239,11 @@ async function fetchYoutube(): Promise<FetchResult> {
 
 export async function fetchSource(src: SourceDef): Promise<FetchResult> {
   if (src.kind === "youtube") return fetchYoutube();
+  if (src.kind === "xai") {
+    const { xSearch } = await import("./xsearch");
+    const r = await xSearch();
+    return { id: src.id, status: r.status, text: r.text, error: r.error };
+  }
   try {
     const { status, body } = await get(src.url);
     if (status !== 200) return { id: src.id, status, text: "" };

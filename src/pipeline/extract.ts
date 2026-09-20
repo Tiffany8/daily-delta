@@ -17,7 +17,7 @@ export interface Candidate {
 
 export interface SourceResult {
   id: string;
-  status: number | string; // HTTP status, 'ok', or 'extract-failed'
+  status: number | string; // HTTP status, 'skipped', 'extract-failed', or 'err:…'
   candidates: Candidate[];
   /** raw candidate text for structured sources — goes into the select bundle verbatim */
   rawText?: string;
@@ -39,6 +39,9 @@ Rules:
 
 export async function fetchAndExtract(src: SourceDef): Promise<SourceResult> {
   const fetched: FetchResult = await fetchSource(src);
+  if (fetched.status === "skipped") {
+    return { id: src.id, status: "skipped", candidates: [], costUsd: 0 };
+  }
   if (fetched.status !== 200) {
     return {
       id: src.id,

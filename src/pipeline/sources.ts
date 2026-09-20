@@ -9,7 +9,8 @@ export type FetchKind =
   | "json-hf" // HF daily papers JSON API
   | "arxiv" // arXiv Atom API
   | "youtube" // channel /videos listing scrape
-  | "bsky"; // public Bluesky search JSON
+  | "bsky" // public Bluesky search JSON
+  | "xai"; // direct api.x.ai x_search — optional, skipped without XAI_API_KEY
 
 export type SourceClass =
   | "lab"
@@ -96,6 +97,8 @@ export const SOURCES: SourceDef[] = [
   // ---- Tier 2 — landscape ----
   { id: "gh-trending", name: "GitHub trending (weekly)", url: "https://github.com/trending?since=weekly", kind: "html", tier: 2, class: "landscape" },
   { id: "bsky", name: "Bluesky search", url: "https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=%22claude%20code%22%20OR%20%22ai%20agents%22&sort=top&limit=25", kind: "bsky", tier: 2, class: "landscape", structured: true },
+  // Optional (PRD §7.2): enabled by XAI_API_KEY, skipped cleanly without it.
+  { id: "x-search", name: "X (via x_search)", url: "xai:responses", kind: "xai", tier: 2, class: "landscape", structured: true },
 ];
 
 // YouTube channels the digest watches (SOURCES.md Tier 1.5).

@@ -27,6 +27,13 @@ export async function callModel(opts: {
     messages: opts.messages,
     maxOutputTokens: opts.maxOutputTokens,
   });
+  if (!res.text.trim()) {
+    // An empty reply poisons the retry conversation (the API rejects empty
+    // content blocks) — fail the call instead, with the reason visible.
+    throw new Error(
+      `model returned no text (finishReason: ${res.finishReason}, output tokens: ${res.usage?.outputTokens ?? "?"}/${opts.maxOutputTokens})`
+    );
+  }
   // The gateway reports the routed request's dollar cost in provider metadata.
   const gw = (res.providerMetadata as any)?.gateway;
   const cost = Number(gw?.cost ?? 0) || 0;
