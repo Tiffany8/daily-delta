@@ -157,7 +157,7 @@ Foundational-lab blogs are one input, not the center. Across a week of dailies, 
 
 Eligible ≠ included. An item earns a slot for **either** of two independent reasons. Both are first-class; neither is a consolation prize.
 
-**1. Consequence — it changes what she does.** How she prompts, evaluates, structures agents, uses coding tools, or reasons about models, regardless of vendor. Tiffany is a senior SWE at Super.com who owns Policy Assistant (formerly Watson; a protocol-orchestration / agent-copilot platform on the Claude API, Python + React/MUI), uses Claude Code and Cowork daily, and ships indie products under DotTif Labs.
+**1. Consequence — it changes what she does.** How she prompts, evaluates, structures agents, uses coding tools, or reasons about models, regardless of vendor. Tiffany is a senior SWE at Super.com who owns Policy Assistant (formerly Watson; a copilot for human customer-support agents that orchestrates support protocols, on the Claude API, Python + React/MUI — "agent" there means the support rep, not an AI agent), uses Claude Code and Cowork daily, and ships indie products under DotTif Labs.
 
 **2. Currency — she'd be behind without it.** The discussion the field is having this week; a tool people are visibly adopting; a company or team that just appeared and matters; an argument that will shape how this work gets done. The test: *if someone senior brought this up on Monday, would not knowing it be a gap?* An item can qualify on currency alone with nothing to do about it.
 

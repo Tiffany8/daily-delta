@@ -7,7 +7,7 @@ The pipeline may only assert things about your work that appear in this file. An
 ## Confirmed
 
 - Senior Software Engineer at Super.com; informal lead on her MAT.
-- Owns Policy Assistant (formerly Watson): a protocol-orchestration / agent-copilot platform on the Claude API. Backend concept renamed from "workflows" to "protocols".
+- Owns Policy Assistant (formerly Watson): a copilot for **human customer-support agents**, built on the Claude API — it orchestrates support protocols/policies for the rep working a case. "Agent" in its context means the support rep, not an AI agent; it is not an AI-agents platform, and AI-agent-infrastructure news is not automatically relevant to it. Backend concept renamed from "workflows" to "protocols".
 - Stack: Python backend, React/MUI frontend. Claude Code and Cowork daily.
 - DotTif Labs: indie products (Prise, ProxyFlow, CareIntel Lite, Sis) and blog.tiffanyphd.dev — a Ghost site called Lab Notebook.
 - Ph.D. in cancer biology; came to software from healthcare/biotech.
@@ -28,7 +28,7 @@ Each line, if known, lets the digest stop hedging on a class of items:
 - Which Claude model(s) Policy Assistant calls, and whether it's pinned or on latest.
 - Whether it uses `tool_choice: any/tool`, assistant prefill, temperature, or edits earlier turns.
 - Whether it uses prompt caching, structured outputs, the Files API, or Managed Agents.
-- How agents in Policy Assistant get network/tool access.
+- Whether Policy Assistant makes any agentic/tool-using model calls, and if so how they get network/tool access.
 - Her CLAUDE.md / skills setup for Claude Code.
 
 ## The zero-effort way to fill that in, if ever
