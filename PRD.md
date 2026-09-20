@@ -451,20 +451,25 @@ One push per edition, around 6:30am Eastern. Body is the top headline. Tapping o
 
 **Do not port v1's visual styling.** v1 used IBM Plex on cool slate and teal — a generic developer-tool palette that has nothing to do with Tiffany's own work. v2 is drawn from the Lab Notebook theme (`blog.tiffanyphd.dev`), so the digest looks like it came from the same desk as the blog.
 
-The mockups are the reference. What they encode:
+The mockups are the reference for spacing, hierarchy and colour — but **their `width: 390px; height: <n>px` roots are design-tool artboards, not the layout.** The real container is a fluid single column. These values are the corrected, contrast-checked set — the original spec had three tokens under WCAG AA as text (`--muted` 2.98:1, `--accent` 3.09:1, `--accent-dark` 4.47:1) and near-invisible tinted chip backgrounds (1.06–1.11:1 against the page).
 
 ```css
-/* light — "paper" */
+/* light — "paper". Contrast against #faf8f5 noted. */
 --bg:        #faf8f5;   --bg-paper:  #f5f1e8;   --bg-card:   #fffef9;
 --rule:      #e8e0d4;
---ink:       #2c2c2c;   --body:      #5c5347;   --muted:     #9b8f82;
---accent:    #c17c74;   --accent-dark: #a85f56;
+--ink:       #2c2c2c;   /* 13.2:1 */
+--body:      #5c5347;   /*  7.1:1 */
+--muted:     #756958;   /*  5.1:1 */
+
+--accent:      #c17c74; /* DECORATIVE ONLY — borders, rules, dots. Never text. */
+--accent-ink:  #96483E; /*  6.0:1 — accent used as text or a link */
+--accent-fill: #A8574C; /*  5.0:1 with --bg-card text — filled buttons */
 --accent-light: #e8ccc8; --accent-subtle: #f9f0ee;
 
 /* dark — "lamplight". Warm near-black, never slate. */
 --bg:        #1a1714;   --bg-card:   #241f1b;   --rule:      #3a332c;
---ink:       #f0ebe3;   --body:      #c2b7a9;   --muted:     #8f8579;
---accent:    #d99b93;   /* lightened — the light-mode terracotta fails 4.5:1 on dark */
+--ink:       #f0ebe3;   --body:      #c2b7a9;   --muted:     #A79A8A; /* 6.5:1 */
+--accent:    #d99b93;   --accent-ink: #E0A79F;  /* 8.7:1 */
 
 /* type */
 --font-serif: 'Newsreader', Georgia, serif;      /* dates, headlines */
@@ -472,23 +477,24 @@ The mockups are the reference. What they encode:
 --font-mono:  'JetBrains Mono', monospace;       /* every machine fact */
 ```
 
-Tag colors, light / dark:
+Tag chips are **solid fills** (the old tinted backgrounds measured 1.06–1.11:1 against the page — invisible as objects). Light: white-ish text (`--bg-card`) on the fill; dark: dark text (`#1a1714`) on a light fill. The same five values colour the archive and Still-open dots. `shift` is deliberately off the terracotta so the accent belongs to actions alone.
 
-| tag | fg | bg | dark fg | dark bg |
-|---|---|---|---|---|
-| `shift` | `#a85f56` | `#f9f0ee` | `#eab5ad` | `#3a2622` |
-| `lesson` | `#8a5a00` | `#f8eedb` | `#e3c179` | `#352914` |
-| `technique` | `#4f6b3a` | `#eef2e4` | `#b3cf95` | `#262e1d` |
-| `debate` | `#6b4a72` | `#f4ecf5` | `#cfaad6` | `#2e2233` |
-| `landscape` | `#3f5a72` | `#e7edf3` | `#a8c2d9` | `#1f2a35` |
+| tag | light fill | dark fill |
+|---|---|---|
+| `shift` | `#A8481C` | `#E0917F` |
+| `lesson` | `#8A5A00` | `#D8B45C` |
+| `technique` | `#3E6B2E` | `#9DC47B` |
+| `debate` | `#6B3F75` | `#C093CC` |
+| `landscape` | `#2F5674` | `#8FB3D4` |
 
-Three rules that carry the look, and are worth defending against later "improvements":
+Four rules that carry the look, and are worth defending against later "improvements":
 
 1. **Terracotta is only ever used for something you can act on** — the action row, links, Done, the weekly task. Everything else is ink on paper. The moment the accent decorates a heading, the page stops telling you where to look.
 2. **Rules, not boxes.** Items are separated by hairlines on a continuous ground. Give each item a card and three items start to look like a feed.
 3. **Each face has one job.** Newsreader for the date and headlines (the part you read), DM Sans for body and controls, JetBrains Mono for every machine fact — counts, timings, tags, source names, run log. Body copy never goes in mono.
+4. **A design token is a colour plus the job it does.** `--accent` as a 1px border and `--accent` as 11px text are different requirements. Any token that lands under 4.5:1 as text gets a `-ink` sibling rather than being used as-is.
 
-Measurements worth keeping: 390px frame, 20px gutters, `why_it_matters` at 14.5px / 1.58, headlines at 22px / 1.24 / 600, all touch targets ≥ 44px.
+Measurements worth keeping: fluid single column — `width: 100%; max-width: 34rem` (544px) with 20px gutters, widening to `40rem` (~70ch) at ≥900px where body type grows to 17px, the date to 38px and headlines to 25px. No fixed heights anywhere; content determines height. Phone-scale type: `why_it_matters` at 14.5px / 1.58, headlines at 22px / 1.24 / 600. All touch targets ≥ 44px. Single column always — a digest of three items does not want a sidebar.
 
 ---
 

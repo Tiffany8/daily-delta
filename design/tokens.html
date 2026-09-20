@@ -7,17 +7,19 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 body{margin:0;background:#faf8f5}
-a{color:#a85f56}
-a:hover{color:#8f4c44}
+a{color:#96483E}
+a:hover{color:#7d3A31}
 body{display:flex;justify-content:center;padding:24px 0}
 </style>
 </head>
 <body>
+<!-- NOTE: the width/height on the root div below are PHONE FRAME SIZES from the design tool.
+     They are NOT the layout. See FIX-LAYOUT-AND-COLOR.md / PRD 9.5 for the responsive container. -->
 <div style="width: 880px; height: 1080px; box-sizing: border-box; background: #faf8f5; color: #2c2c2c; font-family: 'DM Sans', system-ui, sans-serif; padding: 44px 48px; display: flex; flex-direction: column; gap: 30px;">
 
   <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; border-bottom: 1px solid #e8e0d4; padding-bottom: 20px;">
     <div style="display: flex; flex-direction: column; gap: 6px;">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Daily Delta v2</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Daily Delta v2</span>
       <h1 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 36px; font-weight: 500; line-height: 1.1; letter-spacing: -0.015em;">Design tokens</h1>
     </div>
     <p style="margin: 0; max-width: 320px; font-size: 13.5px; line-height: 1.55; color: #5c5347;">Taken from the Lab Notebook theme so the digest reads like a page from the same notebook, not a separate product.</p>
@@ -26,23 +28,23 @@ body{display:flex;justify-content:center;padding:24px 0}
   <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px;">
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Paper — light</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Paper — light</span>
       <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #faf8f5; border: 1px solid #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#faf8f5</span><span style="font-size: 10.5px; color: #9b8f82;">bg</span></div>
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #f5f1e8; border: 1px solid #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#f5f1e8</span><span style="font-size: 10.5px; color: #9b8f82;">paper</span></div>
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #fffef9; border: 1px solid #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#fffef9</span><span style="font-size: 10.5px; color: #9b8f82;">card</span></div>
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#e8e0d4</span><span style="font-size: 10.5px; color: #9b8f82;">rule</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #faf8f5; border: 1px solid #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#faf8f5</span><span style="font-size: 10.5px; color: #756958;">bg</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #f5f1e8; border: 1px solid #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#f5f1e8</span><span style="font-size: 10.5px; color: #756958;">paper</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #fffef9; border: 1px solid #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#fffef9</span><span style="font-size: 10.5px; color: #756958;">card</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #e8e0d4;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#e8e0d4</span><span style="font-size: 10.5px; color: #756958;">rule</span></div>
       </div>
       <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #2c2c2c;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#2c2c2c</span><span style="font-size: 10.5px; color: #9b8f82;">ink</span></div>
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #5c5347;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#5c5347</span><span style="font-size: 10.5px; color: #9b8f82;">body</span></div>
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #9b8f82;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#9b8f82</span><span style="font-size: 10.5px; color: #9b8f82;">muted</span></div>
-        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #c17c74;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#c17c74</span><span style="font-size: 10.5px; color: #9b8f82;">accent</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #2c2c2c;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#2c2c2c</span><span style="font-size: 10.5px; color: #756958;">ink</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #5c5347;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#5c5347</span><span style="font-size: 10.5px; color: #756958;">body</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #756958;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#756958</span><span style="font-size: 10.5px; color: #756958;">muted</span></div>
+        <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 52px; border-radius: 5px; background: #c17c74;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #5c5347;">#c17c74</span><span style="font-size: 10.5px; color: #756958;">accent</span></div>
       </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 12px;">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Lamplight — dark</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Lamplight — dark</span>
       <div style="padding: 14px; border-radius: 6px; background: #1a1714; display: flex; flex-direction: column; gap: 10px;">
         <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
           <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 44px; border-radius: 5px; background: #1a1714; border: 1px solid #3a332c;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #c2b7a9;">#1a1714</span></div>
@@ -50,14 +52,14 @@ body{display:flex;justify-content:center;padding:24px 0}
           <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 44px; border-radius: 5px; background: #3a332c;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #c2b7a9;">#3a332c</span></div>
           <div style="display: flex; flex-direction: column; gap: 5px;"><div style="height: 44px; border-radius: 5px; background: #d99b93;"></div><span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #c2b7a9;">#d99b93</span></div>
         </div>
-        <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #8f8579;">Warm near-black, never slate. The accent lightens to <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #d99b93;">#d99b93</span> so it clears 4.5:1 on the dark ground — the light-mode terracotta does not.</p>
+        <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #A79A8A;">Warm near-black, never slate. The accent lightens to <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #d99b93;">#d99b93</span> so it clears 4.5:1 on the dark ground — the light-mode terracotta does not.</p>
       </div>
     </div>
 
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 14px;">
-    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Type — three faces, one job each</span>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Type — three faces, one job each</span>
     <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px;">
       <div style="padding: 18px 16px; background: #fffef9; border: 1px solid #e8e0d4; border-radius: 7px; display: flex; flex-direction: column; gap: 8px;">
         <p style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 30px; font-weight: 500; line-height: 1.1;">Newsreader</p>
@@ -75,26 +77,26 @@ body{display:flex;justify-content:center;padding:24px 0}
   </div>
 
   <div style="display: flex; flex-direction: column; gap: 14px;">
-    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Tags — what kind of thing it is, never whether there&#39;s homework</span>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Tags — what kind of thing it is, never whether there&#39;s homework</span>
     <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;">
       <div style="display: flex; flex-direction: column; gap: 9px;">
-        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #a85f56; background: #f9f0ee; padding: 5px 9px; border-radius: 3px;">shift</span>
+        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #A8481C; padding: 5px 9px; border-radius: 3px;">shift</span>
         <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">The field moved. Terracotta — the house colour, for the thing that changed.</p>
       </div>
       <div style="display: flex; flex-direction: column; gap: 9px;">
-        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #8a5a00; background: #f8eedb; padding: 5px 9px; border-radius: 3px;">lesson</span>
+        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #8A5A00; padding: 5px 9px; border-radius: 3px;">lesson</span>
         <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">A cautionary case. Ochre reads as caution without alarming.</p>
       </div>
       <div style="display: flex; flex-direction: column; gap: 9px;">
-        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #4f6b3a; background: #eef2e4; padding: 5px 9px; border-radius: 3px;">technique</span>
+        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #3E6B2E; padding: 5px 9px; border-radius: 3px;">technique</span>
         <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">A practice to adopt. Olive, warm enough to sit on paper.</p>
       </div>
       <div style="display: flex; flex-direction: column; gap: 9px;">
-        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #6b4a72; background: #f4ecf5; padding: 5px 9px; border-radius: 3px;">debate</span>
+        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #6B3F75; padding: 5px 9px; border-radius: 3px;">debate</span>
         <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">An argument worth holding. Plum.</p>
       </div>
       <div style="display: flex; flex-direction: column; gap: 9px;">
-        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #3f5a72; background: #e7edf3; padding: 5px 9px; border-radius: 3px;">landscape</span>
+        <span style="align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #2F5674; padding: 5px 9px; border-radius: 3px;">landscape</span>
         <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">Who&#39;s new, what&#39;s being adopted. Slate — the world outside the practice.</p>
       </div>
     </div>
@@ -102,16 +104,16 @@ body{display:flex;justify-content:center;padding:24px 0}
 
   <div style="margin-top: auto; padding: 18px 20px; background: #f5f1e8; border-radius: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px;">
     <div style="display: flex; flex-direction: column; gap: 6px;">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #a85f56;">Accent is for action</span>
-      <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">Terracotta marks only what you can do: the action row, links, Done, the task. Everything else is ink on paper.</p>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #96483E;">Accent is for action</span>
+      <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">Terracotta marks only what you can do. As a border or dot it stays #c17c74; as text it darkens to #96483E, and as a filled button to #A8574C.</p>
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px;">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #a85f56;">Rules, not boxes</span>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #96483E;">Rules, not boxes</span>
       <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">Items are separated by hairlines, not cards. A boxed card per item makes three items look like a feed.</p>
     </div>
     <div style="display: flex; flex-direction: column; gap: 6px;">
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #a85f56;">No badge, no downvote</span>
-      <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">No unread count, no streak, no red dot, and nothing that says you disliked something. The only feedback is a thumb.</p>
+      <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #96483E;">No badge, no downvote</span>
+      <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5c5347;">No unread count, no streak, no red dot, nothing that says you disliked something. Every colour here clears 4.5:1 on its own ground.</p>
     </div>
   </div>
 

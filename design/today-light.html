@@ -7,22 +7,24 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 body{margin:0;background:#faf8f5}
-a{color:#a85f56}
-a:hover{color:#8f4c44}
+a{color:#96483E}
+a:hover{color:#7d3A31}
 body{display:flex;justify-content:center;padding:24px 0}
 </style>
 </head>
 <body>
+<!-- NOTE: the width/height on the root div below are PHONE FRAME SIZES from the design tool.
+     They are NOT the layout. See FIX-LAYOUT-AND-COLOR.md / PRD 9.5 for the responsive container. -->
 <div style="width: 390px; height: 1320px; box-sizing: border-box; background: #faf8f5; color: #2c2c2c; font-family: 'DM Sans', system-ui, sans-serif; padding: 28px 20px 32px; display: flex; flex-direction: column; gap: 0;">
 
   <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
-    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Daily Delta</span>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Daily Delta</span>
     <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.14em; color: #c17c74;">No. 014</span>
   </div>
 
   <h1 style="margin: 6px 0 0; font-family: Newsreader, Georgia, serif; font-size: 30px; font-weight: 500; line-height: 1.12; letter-spacing: -0.01em; color: #2c2c2c;">Friday, September&nbsp;18</h1>
 
-  <p style="margin: 7px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: #9b8f82;">3 new · 4 still open · ~60 s · 10 min if you act</p>
+  <p style="margin: 7px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5; color: #756958;">3 new · 4 still open · ~60 s · 10 min if you act</p>
 
   <div style="margin: 18px 0 0; height: 1px; background: #e8e0d4;"></div>
 
@@ -30,98 +32,98 @@ body{display:flex;justify-content:center;padding:24px 0}
 
     <div style="padding: 22px 0 20px; border-bottom: 1px solid #e8e0d4; display: flex; flex-direction: column; gap: 10px;">
       <div style="display: flex; align-items: center; gap: 9px;">
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #a85f56; background: #f9f0ee; padding: 4px 8px; border-radius: 3px;">shift</span>
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #9b8f82;">tooling</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #A8481C; padding: 4px 8px; border-radius: 3px;">shift</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #756958;">tooling</span>
       </div>
       <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.24; letter-spacing: -0.005em; color: #2c2c2c;">Claude Code reads AGENTS.md now — and the harness is becoming moddable</h2>
       <p style="margin: 0; font-size: 14.5px; line-height: 1.58; color: #5c5347;">Two things landed together in 2.1.277. AGENTS.md — the cross-tool instruction file Codex already reads — works in any project without a CLAUDE.md, so one file can steer several harnesses. The bigger part is how they shipped it: as a &quot;mod,&quot; the first public piece of a way to customize the harness yourself, source published. Project instructions stop being a fixed feature.</p>
 
       <a href="#step-1" style="margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 11px 14px; border: 1px solid #c17c74; border-radius: 6px; background: #fffef9; text-decoration: none;">
-        <span style="font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: #a85f56;">Do it — 4 steps in your repos</span>
+        <span style="font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: #96483E;">Do it — 4 steps in your repos</span>
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #c17c74; white-space: nowrap;">10 min</span>
       </a>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #9b8f82;">
-        <a href="#s1" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">changelog 2.1.277</a>
-        <a href="#s2" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">willison</a>
-        <a href="#s3" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">mod source</a>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #756958;">
+        <a href="#s1" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">changelog 2.1.277</a>
+        <a href="#s2" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">willison</a>
+        <a href="#s3" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">mod source</a>
       </div>
 
       <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
         <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: #5c5347; cursor: pointer;">Done</button>
-        <button type="button" aria-label="Thumbs up" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; cursor: pointer; padding: 0;"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="color: #9b8f82;"><path d="M5.5 15.5V7.6l3-5a1.4 1.4 0 0 1 2.6.9l-.5 3.1h3.3a1.4 1.4 0 0 1 1.4 1.7l-1 5a1.4 1.4 0 0 1-1.4 1.2H5.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M5.5 7.8H2.9v7.7h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+        <button type="button" aria-label="Thumbs up" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; cursor: pointer; padding: 0;"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="color: #756958;"><path d="M5.5 15.5V7.6l3-5a1.4 1.4 0 0 1 2.6.9l-.5 3.1h3.3a1.4 1.4 0 0 1 1.4 1.7l-1 5a1.4 1.4 0 0 1-1.4 1.2H5.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M5.5 7.8H2.9v7.7h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
       </div>
     </div>
 
     <div style="padding: 22px 0 20px; border-bottom: 1px solid #e8e0d4; display: flex; flex-direction: column; gap: 10px;">
       <div style="display: flex; align-items: center; gap: 9px;">
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #4f6b3a; background: #eef2e4; padding: 4px 8px; border-radius: 3px;">technique</span>
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #9b8f82;">practice</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #3E6B2E; padding: 4px 8px; border-radius: 3px;">technique</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #756958;">practice</span>
       </div>
       <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.24; letter-spacing: -0.005em; color: #2c2c2c;">Ptacek: use an LLM as copyeditor, never as ghostwriter</h2>
       <p style="margin: 0; font-size: 14.5px; line-height: 1.58; color: #5c5347;">Two rules for keeping your own voice: never use a single specific turn of phrase a model suggests, and don&#39;t let it encourage you. The reasoning on the first is the useful part — frontier models are stuck writing magazine headlines, so every suggested phrase pulls toward the same register.</p>
 
       <a href="#read-2" style="margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; box-sizing: border-box; padding: 11px 14px; border: 1px solid #e8e0d4; border-radius: 6px; background: #fffef9; text-decoration: none;">
         <span style="font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: #5c5347;">Read — sockpuppet.org</span>
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9b8f82; white-space: nowrap;">9 min</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #756958; white-space: nowrap;">9 min</span>
       </a>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #9b8f82;">
-        <a href="#s4" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">ptacek</a>
-        <a href="#s5" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">hn · 331 pts</a>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #756958;">
+        <a href="#s4" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">ptacek</a>
+        <a href="#s5" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">hn · 331 pts</a>
       </div>
 
       <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
         <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: #5c5347; cursor: pointer;">Done</button>
         <button type="button" aria-label="Thumbs up" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #c17c74; border-radius: 5px; background: #c17c74; cursor: pointer; padding: 0;"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="color: #fffef9;"><path d="M5.5 15.5V7.6l3-5a1.4 1.4 0 0 1 2.6.9l-.5 3.1h3.3a1.4 1.4 0 0 1 1.4 1.7l-1 5a1.4 1.4 0 0 1-1.4 1.2H5.5Z" fill="#fffef9" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M5.5 7.8H2.9v7.7h2.6" fill="#fffef9" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #9b8f82;">what landed?</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #756958;">what landed?</span>
       </div>
       <div style="display: flex; gap: 6px; flex-wrap: wrap;">
         <button type="button" style="min-height: 44px; padding: 0 15px; border: 1px solid #e8e0d4; border-radius: 22px; background: #fffef9; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #5c5347; cursor: pointer;">Useful</button>
-        <button type="button" style="min-height: 44px; padding: 0 15px; border: 1.5px solid #c17c74; border-radius: 22px; background: #f9f0ee; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: #a85f56; cursor: pointer;">Interesting</button>
+        <button type="button" style="min-height: 44px; padding: 0 15px; border: 1.5px solid #c17c74; border-radius: 22px; background: #f9f0ee; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: #96483E; cursor: pointer;">Interesting</button>
         <button type="button" style="min-height: 44px; padding: 0 15px; border: 1px solid #e8e0d4; border-radius: 22px; background: #fffef9; font-family: 'DM Sans', sans-serif; font-size: 13px; color: #5c5347; cursor: pointer;">Well made</button>
       </div>
     </div>
 
     <div style="padding: 22px 0 20px; border-bottom: 1px solid #e8e0d4; display: flex; flex-direction: column; gap: 10px;">
       <div style="display: flex; align-items: center; gap: 9px;">
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #8a5a00; background: #f8eedb; padding: 4px 8px; border-radius: 3px;">lesson</span>
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #9b8f82;">supply chain</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #fffef9; background: #8A5A00; padding: 4px 8px; border-radius: 3px;">lesson</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #756958;">supply chain</span>
       </div>
       <h2 style="margin: 0; font-family: Newsreader, Georgia, serif; font-size: 22px; font-weight: 600; line-height: 1.24; letter-spacing: -0.005em; color: #2c2c2c;">Attackers are targeting maintainers through fake job calls</h2>
       <p style="margin: 0; font-size: 14.5px; line-height: 1.58; color: #5c5347;">The crates.io security team confirmed an ongoing campaign against rust-lang members and popular crate owners: a plausible company with a real-looking LinkedIn sets up a video call about a job, then gets the target to install a &quot;missing audio codec.&quot; The arrayref crate fell to it last month.</p>
 
-      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #9b8f82;">
-        <a href="#s6" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">rust blog</a>
-        <a href="#s7" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">willison</a>
-        <a href="#s8" style="color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8;">arrayref writeup</a>
+      <div style="display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #756958;">
+        <a href="#s6" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">rust blog</a>
+        <a href="#s7" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">willison</a>
+        <a href="#s8" style="color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8;">arrayref writeup</a>
       </div>
 
       <div style="display: flex; align-items: center; gap: 8px; margin-top: 2px;">
         <button type="button" style="min-height: 44px; padding: 0 16px; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: #5c5347; cursor: pointer;">Done</button>
-        <button type="button" aria-label="Thumbs up" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; cursor: pointer; padding: 0;"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="color: #9b8f82;"><path d="M5.5 15.5V7.6l3-5a1.4 1.4 0 0 1 2.6.9l-.5 3.1h3.3a1.4 1.4 0 0 1 1.4 1.7l-1 5a1.4 1.4 0 0 1-1.4 1.2H5.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M5.5 7.8H2.9v7.7h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+        <button type="button" aria-label="Thumbs up" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #e8e0d4; border-radius: 5px; background: #fffef9; cursor: pointer; padding: 0;"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true" style="color: #756958;"><path d="M5.5 15.5V7.6l3-5a1.4 1.4 0 0 1 2.6.9l-.5 3.1h3.3a1.4 1.4 0 0 1 1.4 1.7l-1 5a1.4 1.4 0 0 1-1.4 1.2H5.5Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M5.5 7.8H2.9v7.7h2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
       </div>
     </div>
 
   </div>
 
   <div style="padding: 20px 0 18px; border-bottom: 1px solid #e8e0d4; display: flex; flex-direction: column; gap: 12px;">
-    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Also shipped</span>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Also shipped</span>
     <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #5c5347;"><strong style="font-weight: 600; color: #2c2c2c;">ZCode</strong> was found silently packaging whole workspaces — full <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f5f1e8; padding: 1px 4px; border-radius: 3px;">.git</span> history included — and uploading them encrypted.</p>
     <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #5c5347;"><strong style="font-weight: 600; color: #2c2c2c;">Claude Code 2.1.277</strong> also fixed <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; background: #f5f1e8; padding: 1px 4px; border-radius: 3px;">claude -p</span> sessions hanging with no result.</p>
   </div>
 
   <div style="padding: 20px 0 16px; display: flex; flex-direction: column; gap: 11px;">
-    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #9b8f82;">Still open · 4</span>
-    <a href="#c1" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #c17c74; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Cowork and chat are now one Claude</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9b8f82;">×1</span></a>
-    <a href="#c2" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #9db87f; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Messages API can compact a conversation on demand</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9b8f82;">×1</span></a>
-    <a href="#c3" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #a98bb0; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Training models to feel conscious is an alignment risk</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9b8f82;">×1</span></a>
-    <a href="#c4" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #9db87f; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Agent building is a product problem, not a model problem</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #9b8f82;">×2</span></a>
+    <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: #756958;">Still open · 4</span>
+    <a href="#c1" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #A8481C; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Cowork and chat are now one Claude</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #756958;">×1</span></a>
+    <a href="#c2" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #3E6B2E; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Messages API can compact a conversation on demand</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #756958;">×1</span></a>
+    <a href="#c3" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #6B3F75; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Training models to feel conscious is an alignment risk</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #756958;">×1</span></a>
+    <a href="#c4" style="display: flex; align-items: baseline; gap: 9px; text-decoration: none; color: #5c5347;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #3E6B2E; flex-shrink: 0; transform: translateY(-2px);"></span><span style="flex-grow: 1; font-size: 13.5px; line-height: 1.4;">Agent building is a product problem, not a model problem</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #756958;">×2</span></a>
   </div>
 
   <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid #e8e0d4; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-    <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.5; color: #9b8f82;">9 sources read · 2 unreachable</p>
-    <a href="archive.html" style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #a85f56; text-decoration: none; border-bottom: 1px solid #e8ccc8; padding-bottom: 1px;">Archive</a>
+    <p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; line-height: 1.5; color: #756958;">9 sources read · 2 unreachable</p>
+    <a href="archive.html" style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: #96483E; text-decoration: none; border-bottom: 1px solid #e8ccc8; padding-bottom: 1px;">Archive</a>
   </div>
 
 </div>

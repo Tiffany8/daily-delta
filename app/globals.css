@@ -1,32 +1,32 @@
 /* Daily Delta v2 — Lab Notebook theme, tokens from PRD §9.5 (authoritative). */
 
 :root {
-  /* light — "paper" */
+  /* light — "paper". Contrast-checked set (design/FIX applied 2026-09-20). */
   --bg: #faf8f5;
   --bg-paper: #f5f1e8;
   --bg-card: #fffef9;
   --rule: #e8e0d4;
-  --ink: #2c2c2c;
-  --body: #5c5347;
-  --muted: #9b8f82;
+  --ink: #2c2c2c;   /* 13.2:1 */
+  --body: #5c5347;  /*  7.1:1 */
+  --muted: #756958; /*  5.1:1 */
+
+  /* A token is a colour plus the job it does. --accent is DECORATIVE ONLY —
+     borders, rules, dots. The moment it carries text it becomes --accent-ink. */
   --accent: #c17c74;
-  --accent-dark: #a85f56;
+  --accent-ink: #96483e;  /* 6.0:1 — accent as text or a link */
+  --accent-fill: #a8574c; /* 5.0:1 with --bg-card text — filled buttons */
   --accent-light: #e8ccc8;
   --accent-subtle: #f9f0ee;
 
-  /* tag colors */
-  --tag-shift-fg: #a85f56;      --tag-shift-bg: #f9f0ee;
-  --tag-lesson-fg: #8a5a00;     --tag-lesson-bg: #f8eedb;
-  --tag-technique-fg: #4f6b3a;  --tag-technique-bg: #eef2e4;
-  --tag-debate-fg: #6b4a72;     --tag-debate-bg: #f4ecf5;
-  --tag-landscape-fg: #3f5a72;  --tag-landscape-bg: #e7edf3;
-
-  /* carry-dot colors (from the mockups' archive/still-open rows) */
-  --dot-shift: #c17c74;
-  --dot-lesson: #d9b25c;
-  --dot-technique: #9db87f;
-  --dot-debate: #a98bb0;
-  --dot-landscape: #3f5a72;
+  /* tag chips: solid fills, --chip-ink text. The same five values colour the
+     small dots in the archive and Still open lists. shift is deliberately off
+     the terracotta so the accent belongs to actions alone. */
+  --chip-ink: #fffef9;
+  --tag-shift: #a8481c;
+  --tag-lesson: #8a5a00;
+  --tag-technique: #3e6b2e;
+  --tag-debate: #6b3f75;
+  --tag-landscape: #2f5674;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -38,17 +38,19 @@
     --rule: #3a332c;
     --ink: #f0ebe3;
     --body: #c2b7a9;
-    --muted: #8f8579;
-    --accent: #d99b93; /* lightened — the light-mode terracotta fails 4.5:1 on dark */
-    --accent-dark: #d99b93;
+    --muted: #a79a8a;      /* 6.5:1 */
+    --accent: #d99b93;
+    --accent-ink: #e0a79f; /* 8.7:1 */
     --accent-light: #5a4038;
     --accent-subtle: #2e2420;
 
-    --tag-shift-fg: #eab5ad;      --tag-shift-bg: #3a2622;
-    --tag-lesson-fg: #e3c179;     --tag-lesson-bg: #352914;
-    --tag-technique-fg: #b3cf95;  --tag-technique-bg: #262e1d;
-    --tag-debate-fg: #cfaad6;     --tag-debate-bg: #2e2233;
-    --tag-landscape-fg: #a8c2d9;  --tag-landscape-bg: #1f2a35;
+    /* dark chips: light fills, dark text */
+    --chip-ink: #1a1714;
+    --tag-shift: #e0917f;
+    --tag-lesson: #d8b45c;
+    --tag-technique: #9dc47b;
+    --tag-debate: #c093cc;
+    --tag-landscape: #8fb3d4;
   }
 }
 
@@ -65,16 +67,38 @@ body {
 }
 
 a {
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
+/* Fluid single column. The mockups' 390px roots are phone artboards, not the
+   layout; 40rem at 17px is ~70ch — the measure this is meant to be read at. */
 .frame {
-  max-width: 390px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 34rem; /* 544px — mobile and tablet */
+  margin-inline: auto;
   padding: 28px 20px 32px;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 900px) {
+  .frame {
+    max-width: 40rem; /* 640px — a real reading measure */
+  }
+  body {
+    font-size: 17px; /* the column gets wider, so the type grows with it */
+  }
+  h1.date,
+  h1.page-title {
+    font-size: 38px;
+  }
+  .item h2 {
+    font-size: 25px;
+  }
+  .item .why {
+    font-size: 17px;
+  }
 }
 
 /* --- masthead --- */
@@ -96,7 +120,7 @@ a {
   font-size: 10.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 h1.date {
   margin: 6px 0 0;
@@ -141,12 +165,13 @@ h1.date {
   text-transform: uppercase;
   padding: 4px 8px;
   border-radius: 3px;
+  color: var(--chip-ink);
 }
-.tag-shift     { color: var(--tag-shift-fg);     background: var(--tag-shift-bg); }
-.tag-lesson    { color: var(--tag-lesson-fg);    background: var(--tag-lesson-bg); }
-.tag-technique { color: var(--tag-technique-fg); background: var(--tag-technique-bg); }
-.tag-debate    { color: var(--tag-debate-fg);    background: var(--tag-debate-bg); }
-.tag-landscape { color: var(--tag-landscape-fg); background: var(--tag-landscape-bg); }
+.tag-shift     { background: var(--tag-shift); }
+.tag-lesson    { background: var(--tag-lesson); }
+.tag-technique { background: var(--tag-technique); }
+.tag-debate    { background: var(--tag-debate); }
+.tag-landscape { background: var(--tag-landscape); }
 .item-topic {
   font-family: var(--font-mono), monospace;
   font-size: 10px;
@@ -198,8 +223,8 @@ h1.date {
 .action-row.change {
   border-color: var(--accent);
 }
-.action-row.change .label { color: var(--accent-dark); }
-.action-row.change .est   { color: var(--accent); }
+.action-row.change .label { color: var(--accent-ink); }
+.action-row.change .est   { color: var(--accent-ink); }
 details.action-steps { margin: 0; }
 details.action-steps > summary { list-style: none; cursor: pointer; }
 details.action-steps > summary::-webkit-details-marker { display: none; }
@@ -301,7 +326,7 @@ details.primer p {
   color: var(--muted);
 }
 .sources a {
-  color: var(--accent-dark);
+  color: var(--accent-ink);
   text-decoration: none;
   border-bottom: 1px solid var(--accent-light);
 }
@@ -363,11 +388,11 @@ details.primer p {
   flex-shrink: 0;
   transform: translateY(-2px);
 }
-.dot-shift     { background: var(--dot-shift); }
-.dot-lesson    { background: var(--dot-lesson); }
-.dot-technique { background: var(--dot-technique); }
-.dot-debate    { background: var(--dot-debate); }
-.dot-landscape { background: var(--dot-landscape); }
+.dot-shift     { background: var(--tag-shift); }
+.dot-lesson    { background: var(--tag-lesson); }
+.dot-technique { background: var(--tag-technique); }
+.dot-debate    { background: var(--tag-debate); }
+.dot-landscape { background: var(--tag-landscape); }
 .carried-row .headline {
   flex-grow: 1;
   font-size: 13.5px;
@@ -421,7 +446,7 @@ details.primer p {
 .diagram-card .concept-name {
   font-family: var(--font-mono), monospace;
   font-size: 9.5px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .diagram-card svg {
   width: 100%;
@@ -474,7 +499,7 @@ details.quiz-answer > summary {
   font-size: 10.5px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 .explanation {
   margin-top: 8px;
@@ -486,7 +511,7 @@ details.quiz-answer > summary {
   line-height: 1.55;
   color: var(--body);
 }
-.explanation strong { color: var(--accent-dark); font-weight: 600; }
+.explanation strong { color: var(--accent-ink); font-weight: 600; }
 
 .task-card {
   margin-top: 26px;
@@ -509,7 +534,7 @@ details.quiz-answer > summary {
   font-size: 9.5px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 .task-card .task-est {
   font-family: var(--font-mono), monospace;
@@ -612,7 +637,7 @@ h1.page-title {
   background: var(--accent-subtle);
 }
 .archive-row.kept .headline { color: var(--ink); }
-.archive-row.kept .row-date { color: var(--accent-dark); }
+.archive-row.kept .row-date { color: var(--accent-ink); }
 .archive-foot {
   margin-top: auto;
   padding-top: 18px;
@@ -654,7 +679,7 @@ h1.page-title {
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--accent-dark);
+  color: var(--accent-ink);
   text-decoration: none;
   border-bottom: 1px solid var(--accent-light);
   padding-bottom: 1px;
