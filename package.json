@@ -7,9 +7,13 @@
     "build": "next build",
     "start": "next start",
     "validate": "tsx scripts/import-fixtures.ts --dry-run",
-    "import": "tsx scripts/import-fixtures.ts"
+    "import": "tsx scripts/import-fixtures.ts",
+    "seed:docs": "tsx scripts/seed-docs.ts",
+    "pipeline": "tsx scripts/run-pipeline.ts"
   },
   "dependencies": {
+    "ai": "^5.0.261",
+    "inngest": "^3.54.2",
     "next": "^15.5.0",
     "pg": "^8.13.0",
     "react": "^19.1.0",

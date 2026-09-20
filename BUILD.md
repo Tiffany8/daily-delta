@@ -18,7 +18,7 @@ Supabase schema per PRD §5. Import the nine digests in `fixtures/digests/` into
 
 ---
 
-## [ ] 2 — Reader, read-only
+## [x] 2 — Reader, read-only
 
 All four public routes from PRD §9.1 (`/`, `/weekly`, `/d/[id]`, `/archive`) rendering from Supabase. Design per PRD §9.5 and `design/`. Deploy to Vercel.
 

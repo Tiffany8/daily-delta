@@ -4,6 +4,8 @@ Every URL below was probed on **2026-09-19** from a cloud sandbox. Status is rec
 
 **A caveat on the "blocked" marks.** Some failures are the probe environment's egress policy, not the source. The `github.com` family is the big one: `raw.githubusercontent.com` returns 200 while `github.com` and `api.github.com` return 400/403 from that sandbox. Those feeds will almost certainly work from Vercel/Inngest. **Verify them once on first deploy before deciding they're dead.**
 
+**Re-probed 2026-09-19 from a dev machine** (wider egress than the sandbox, still not Vercel): the `github.com` release feeds and `github.com/trending` all return 200 with real content — the sandbox 403s were egress, as suspected. `buttondown.com/ainews` confirmed moved; new feed is `https://news.smol.ai/rss.xml` (200, live). Still murky and to be settled by the first runs' `sources_bad`: `public.api.bsky.app` 403'd to curl, `r/LocalLLaMA/.rss` returned 200 with an empty body, and `tldr.tech` rate-limited a single request. All three are wired in the fetch stage anyway — a failure is a recorded status code, not an outage.
+
 ---
 
 ## The composition problem this list fixes
@@ -59,7 +61,7 @@ Eleven practitioners, up from four. Willison, Husain and Karpathy alone were too
 | Cursor | `https://www.cursor.com/changelog/rss.xml` | 200 |
 | Fly.io | `https://fly.io/blog/feed.xml` | 200 — unusually good on agent infrastructure. |
 | Sourcegraph | `https://sourcegraph.com/blog/rss.xml` | 200 — coding-agent economics and practice. |
-| GitHub releases | `https://github.com/<org>/<repo>/releases.atom` | **403 from the probe sandbox — verify on deploy.** Worth wiring up for `vercel/ai`, `langchain-ai/langgraph`, `openai/openai-python`, `anthropics/anthropic-sdk-python`, `anthropics/claude-code`, `modelcontextprotocol/modelcontextprotocol`. A release feed is the cleanest possible `shipped[]` source. Fallback if blocked: `raw.githubusercontent.com/<org>/<repo>/main/CHANGELOG.md`, which does return 200. |
+| GitHub releases | `https://github.com/<org>/<repo>/releases.atom` | **200 from a dev machine 2026-09-19** (sandbox 403 was egress). Wired for `vercel/ai`, `langchain-ai/langgraph`, `openai/openai-python`, `anthropics/anthropic-sdk-python`, `anthropics/claude-code`, `modelcontextprotocol/modelcontextprotocol`. A release feed is the cleanest possible `shipped[]` source. Fallback if blocked: `raw.githubusercontent.com/<org>/<repo>/main/CHANGELOG.md`, which does return 200. |
 
 ### Tier 1.5 — curated YouTube
 
@@ -102,7 +104,7 @@ Selection: view velocity against the channel's own norm is the convergence signa
 | SemiAnalysis | `https://semianalysis.com/feed/` | 200 — compute, infrastructure, the money. The landscape layer nothing else covers. |
 | TLDR AI | `https://tldr.tech/api/rss/ai` | 200 — low depth, but a good breadth check: if TLDR led with it and the digest missed it, ask why. |
 | Pragmatic Engineer | `https://blog.pragmaticengineer.com/rss/` | 200, excerpts only (paywalled). Headlines still work as a convergence signal. |
-| smol AI News | `https://buttondown.com/ainews/rss` | 200, but the latest entry says "We have moved!!" — **find the new URL on setup or drop it.** |
+| smol AI News | `https://news.smol.ai/rss.xml` | 200 — moved here from `buttondown.com/ainews/rss`, updated 2026-09-19. |
 
 Three newsletters leading with the same topic in a week is convergence, and it's cheaper to detect than a search.
 
@@ -110,7 +112,7 @@ Three newsletters leading with the same topic in a week is convergence, and it's
 
 | Source | Fetch | Status |
 |---|---|---|
-| GitHub trending | `https://github.com/trending?since=weekly` | **403 from the probe sandbox — verify on deploy.** A repo going 200 → 9k stars in a week is real signal. Skip awesome-lists and course repos. |
+| GitHub trending | `https://github.com/trending?since=weekly` | **200 from a dev machine 2026-09-19** (sandbox 403 was egress). A repo going 200 → 9k stars in a week is real signal. Skip awesome-lists and course repos. |
 | Show HN | see above | What people are actually launching. |
 | Funding / company news | via HN, SemiAnalysis, Interconnects, convergence | Only when it changes the landscape — a new lab, a notable acquisition, a team leaving to start something. Not routine rounds. |
 | X / Twitter | optional `XAI_API_KEY` → `x_search` | The single largest remaining gap. A lot of the discussion happens there and nothing else in this list reaches it. |

@@ -1,0 +1,142 @@
+// The pipeline as an Inngest function (PRD §7):
+//   fetch → extract → select+write → validate → carry → persist   (notify: step 6)
+//
+// Each source is its own step.run so one 403 doesn't fail the run, and every
+// model call sits inside a durable step with automatic retry — the direct fix
+// for v1's silent hang. No cron yet: build step 3 triggers by hand
+// (Inngest dashboard → the function → Invoke), step 4 adds the schedule.
+//
+// One deviation from the PRD's stage diagram, on purpose: fetch and extract
+// run per-source inside a single step. Splitting them would ship ~35 raw page
+// texts through Inngest's step-state memoization; combined, a step returns
+// only its compact candidate list, and a retry refetches the page it's about
+// to re-extract — which is what you want anyway.
+
+import { NonRetriableError } from "inngest";
+import { inngest } from "./client";
+import { SOURCES } from "../pipeline/sources";
+import { fetchAndExtract, type SourceResult } from "../pipeline/extract";
+import { selectAndWrite } from "../pipeline/select";
+import { computeCarry } from "../pipeline/carry";
+import { enrichThumbnails } from "../pipeline/enrich";
+import { startRun, persistDigest, closeRun, failOpenRuns } from "../pipeline/persist";
+import { validateDigest } from "../lib/validate";
+import { EXTRACT_MODEL, SELECT_MODEL } from "../pipeline/model";
+import type { Digest, DigestKind, Item } from "../lib/digest";
+
+/** Today in the reader's timezone — the run defines the edition's date. */
+function todayEastern(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+}
+
+function makeDigestFunction(kind: DigestKind) {
+  return inngest.createFunction(
+    {
+      id: `digest-${kind}`,
+      retries: 2,
+      onFailure: async ({ error }) => {
+        await failOpenRuns(kind, String(error));
+      },
+    },
+    { event: `digest/${kind}.run` },
+    async ({ event, step }) => {
+      const date = (event.data?.date as string | undefined) ?? todayEastern();
+      const digestId = `${date}-${kind}`;
+
+      const runId = await step.run("start-run", () => startRun(kind));
+
+      // fetch + extract, one durable step per source, in parallel
+      const results: SourceResult[] = await Promise.all(
+        SOURCES.map((src) => step.run(`source:${src.id}`, () => fetchAndExtract(src)))
+      );
+
+      const sourcesOk = results.filter((r) => r.status === 200).map((r) => r.id);
+      const sourcesBad = results
+        .filter((r) => r.status !== 200)
+        .map((r) => `${r.id}:${r.status}`);
+
+      // A gateway outage must fail loudly, not publish a manufactured quiet
+      // day: if most fetchable sources couldn't be extracted, stop here.
+      const fetched = results.filter((r) => r.status === 200 || r.status === "extract-failed");
+      const extractFailed = results.filter((r) => r.status === "extract-failed");
+      if (fetched.length > 0 && extractFailed.length > fetched.length / 2) {
+        throw new Error(
+          `extract failed on ${extractFailed.length}/${fetched.length} fetched sources — model access is down, not the news`
+        );
+      }
+      if (sourcesOk.length < 5) {
+        throw new Error(`only ${sourcesOk.length} sources fetched — that's an outage, not a quiet day`);
+      }
+
+      // carry is computed before select so the model knows what's already
+      // following her around; it excludes nothing yet (today's ids unknown).
+      const carriedPreview: Item[] =
+        kind === "daily" ? await step.run("carry", () => computeCarry([])) : [];
+
+      const selection = await step.run("select-write", () =>
+        selectAndWrite({
+          kind,
+          date,
+          results,
+          carriedIds: carriedPreview.map((i) => i.id),
+        })
+      );
+
+      // assemble: new items first, carried below, minus any id the model
+      // used anyway. Deterministic code — safe outside a step.
+      const newIds = new Set(selection.digest.items.map((i) => i.id));
+      const carried = carriedPreview.filter((i) => !newIds.has(i.id));
+      const digest: Digest = {
+        ...selection.digest,
+        id: digestId,
+        items: [...selection.digest.items, ...carried],
+      };
+
+      const finalCheck = validateDigest(digest, kind);
+      if (finalCheck.errors.length) {
+        throw new NonRetriableError(
+          `assembled digest failed validation: ${finalCheck.errors.join("; ")}`
+        );
+      }
+
+      const enriched = await step.run("enrich-thumbnails", () => enrichThumbnails(digest));
+
+      const costUsd =
+        results.reduce((n, r) => n + r.costUsd, 0) + selection.costUsd;
+
+      await step.run("persist", () =>
+        persistDigest({
+          runId,
+          digest: enriched as Digest,
+          carriedIds: carried.map((i) => i.id),
+        })
+      );
+
+      const status = selection.digest.items.length === 0 ? "quiet" : "ok";
+      await step.run("close-run", () =>
+        closeRun({
+          runId,
+          status,
+          costUsd: Number(costUsd.toFixed(4)),
+          models: { extract: EXTRACT_MODEL, select: SELECT_MODEL },
+          sourcesOk,
+          sourcesBad,
+          notes: [
+            `select attempts: ${selection.attempts}`,
+            selection.warnings.length ? `warnings: ${selection.warnings.join(" | ")}` : "",
+            digest.run_log ? `run_log: ${digest.run_log}` : "",
+          ]
+            .filter(Boolean)
+            .join("\n"),
+        })
+      );
+
+      // notify — build step 6. A failed push must never block the run anyway.
+
+      return { digestId, status, items: digest.items.length, costUsd, sourcesBad };
+    }
+  );
+}
+
+export const dailyDigest = makeDigestFunction("daily");
+export const weeklyDigest = makeDigestFunction("weekly");

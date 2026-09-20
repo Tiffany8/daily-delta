@@ -1,29 +1,58 @@
-# Design reference — Daily Delta v2
+# Daily Delta v2
 
-Static mockups. Open any of them in a browser; they need no server and no build.
-They are **reference, not code to copy** — the markup is inline-styled for the
-design tool that produced them. The values are what matter.
+A personal AI/engineering digest for one reader. A scheduled pipeline writes one
+JSON digest per weekday; a PWA renders it. `PRD.md` is the spec, `BUILD.md` is
+where the build is, `CLAUDE.md` is how to work here.
 
-| File | Screen |
-|---|---|
-| `today-light.html` | The daily, light mode — the primary screen |
-| `today-dark.html` | The daily, dark mode |
-| `weekly.html` | Sunday: concept diagram, quiz, task |
-| `first-run.html` | Add-to-home-screen + notification opt-in |
-| `quiet-day.html` | `items: []` — a valid and deliberate output |
-| `archive.html` | Item-level archive, one row shown mid-swipe |
-| `kept.html` | The Kept shelf |
-| `tokens.html` | Palette, type, tags, and the three layout rules |
+**Live:** https://daily-delta-pearl.vercel.app (Vercel project `daily-delta`,
+Supabase project `vhidtzwftcrvsbbbmfho`, us-east-1)
 
-The authoritative token list is **PRD §9.5**, in copy-pasteable CSS variables.
-Where these files and the PRD disagree, the PRD wins.
+## Access model (PRD §13.2 — decided at step 1)
 
-Three rules these encode that are easy to lose in a rewrite:
+**RLS is enabled on every table with no policies.** Nothing is readable or
+writable through PostgREST or the anon key; every query goes through server
+code (Next.js server components, Inngest functions, the scripts) holding the
+pooled Postgres connection in `DATABASE_URL`. Single reader, no tenancy model,
+one credential to protect. Auth for the reader itself is deferred to build
+step 5 (PRD §13.1 defers it on purpose).
 
-1. Terracotta (`#c17c74`) marks **only things you can act on** — the action row,
-   links, Done, the task. Everything else is ink on paper.
-2. Items are separated by **hairlines, not cards**. Card each item and three
-   items start reading as a feed.
-3. Each typeface has one job: Newsreader for dates and headlines, DM Sans for
-   body and controls, JetBrains Mono for every machine fact. Body copy never
-   goes in mono.
+Connection detail: the app uses the **transaction pooler**
+(`aws-0-us-east-1.pooler.supabase.com:6543`, user `postgres.<ref>`) because the
+direct host is IPv6-only. `?sslmode=require` in `DATABASE_URL` is stripped by
+`src/lib/db.ts` and applied as `ssl: {rejectUnauthorized: false}` — pg treats
+the URL param as verify-full and rejects the pooler's cert.
+
+## Pipeline (build step 3)
+
+Ordinary code calling model APIs at fixed points — no agent loop:
+
+```
+fetch → extract → select+write → validate → carry → persist    (notify: step 6)
+```
+
+- **Inngest** (`src/inngest/digest.ts`, served at `/api/inngest`): one function
+  per kind, every source its own durable step, every model call retried.
+  Fetch and extract run per-source inside one step so step state stays small.
+- **Models** via Vercel AI Gateway: `EXTRACT_MODEL` (default
+  `anthropic/claude-haiku-4.5`) and `SELECT_MODEL` (default
+  `anthropic/claude-sonnet-5`). Auth: `AI_GATEWAY_API_KEY`, or the deployment's
+  OIDC token when unset.
+- **Rules** live in `pipeline_docs`, seeded from `prompts/` by
+  `npm run seed:docs` (git stays the source of truth; re-seed on deploy).
+- `validateDigest()` (`src/lib/validate.ts`) gates every write; failures are
+  fed back to the select model up to twice, with the error text (PRD §6.1).
+  URL grounding is checked in code: a cited URL must appear in the fetched
+  material.
+
+## Commands
+
+```
+npm run dev          # reader on localhost
+npm run validate     # validate fixtures (dry run)
+npm run import       # import fixtures into $DATABASE_URL
+npm run seed:docs    # prompts/*.md + PRD.md → pipeline_docs
+npm run pipeline -- --dry-run   # full pipeline run, prints digest, writes nothing
+npm run pipeline     # real run without Inngest (fallback; the durable path is Inngest)
+```
+
+Deploys go through the Vercel CLI (`vercel --prod`); there is no git remote.
