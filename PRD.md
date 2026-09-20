@@ -296,7 +296,7 @@ fetch    →  extract  →  select+write  →  validate  →  carry  →  persis
 
 **extract** — one cheap-model call per source. Turns a page into candidate items: facts and URLs only, no judgment, no ranking. This is the bulk of the tokens and the reason the extract model stays cheap.
 
-**select + write** — one strong-model call. Receives every candidate, the last several digests (so nothing repeats), the accumulated thumbs from `item_state` (as ranking signal only — §8.0a), and the full rule set from `pipeline_docs`. Returns the digest JSON. One item every two runs is chosen with the thumbs withheld (§8.0b) and named in the run log.
+**select + write** — one strong-model call for the daily; two for the weekly (amended at step 4, was "one" for both). Receives every candidate, the last several digests (so nothing repeats), the accumulated thumbs from `item_state` (as ranking signal only — §8.0a), and the full rule set from `pipeline_docs`. Returns the digest JSON. One item every two runs is chosen with the thumbs withheld (§8.0b) and named in the run log. The weekly's diagram, quiz, and task are a **second call, written from the first call's selection** (same model, same validate-and-retry contract): the first live weekly (2026-09-20) proved a single generation carrying items + diagram SVG + quiz + task can outlive even Vercel's 800s Fluid ceiling, and 800s is the largest knob there is. Selection judgment stays in one call; only the derived material moved.
 
 **carry** — code, not a model. PRD §8 below.
 

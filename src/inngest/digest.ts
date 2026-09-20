@@ -21,6 +21,9 @@ import {
   selectAttempt,
   evaluateReply,
   retryMessage,
+  buildExtrasContext,
+  extrasAttempt,
+  evaluateExtrasReply,
   type ChatMessage,
 } from "../pipeline/select";
 import { computeCarry } from "../pipeline/carry";
@@ -119,6 +122,35 @@ function makeDigestFunction(kind: DigestKind) {
         throw new NonRetriableError(
           `select+write failed validation after 3 attempts:\n${lastErrors.join("\n")}`
         );
+      }
+
+      // weekly second pass: diagram + quiz + task from the selection, in its
+      // own steps — one generation carrying all of it was measured outliving
+      // the 800s Fluid ceiling (PRD §7). Same retry contract as the first pass.
+      if (kind === "weekly") {
+        const exCtx = await step.run("extras-context", () => buildExtrasContext(selection!.digest));
+        const exMessages: ChatMessage[] = [{ role: "user", content: exCtx.initialUser }];
+        let merged: Digest | null = null;
+        for (let attempt = 1; attempt <= 3 && !merged; attempt++) {
+          const call = await step.run(`extras-attempt-${attempt}`, () => extrasAttempt(exCtx, exMessages));
+          selection.costUsd += call.costUsd;
+          const ev = evaluateExtrasReply(selection.digest, call.text); // deterministic
+          if (ev.digest) {
+            merged = ev.digest;
+            selection.warnings.push(...ev.warnings);
+            selection.attempts += attempt;
+          } else {
+            lastErrors = ev.errors;
+            exMessages.push({ role: "assistant", content: call.text });
+            exMessages.push({ role: "user", content: retryMessage(ev.errors) });
+          }
+        }
+        if (!merged) {
+          throw new NonRetriableError(
+            `weekly extras failed validation after 3 attempts:\n${lastErrors.join("\n")}`
+          );
+        }
+        selection.digest = merged;
       }
 
       // source health footer (SOURCES.md): a source that just hit three

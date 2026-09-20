@@ -57,7 +57,15 @@ function vendorOf(url: string): string | null {
 
 // data is untyped on purpose: the fixtures predate parts of the v1.1 contract
 // and the validator's job is to say exactly where they diverge.
-export function validateDigest(data: any, kind: DigestKind): ValidationResult {
+//
+// phase — the weekly is written in two model calls (PRD §7): "items" validates
+// the first call's output, where diagram/quiz/task must still be null; "full"
+// (the default, and the only phase for daily) requires them.
+export function validateDigest(
+  data: any,
+  kind: DigestKind,
+  phase: "items" | "full" = "full"
+): ValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
   const err = (m: string) => errors.push(m);
@@ -193,7 +201,12 @@ export function validateDigest(data: any, kind: DigestKind): ValidationResult {
     });
 
   // --- weekly requirements: a diagram, exactly 5 quiz questions, a task ---
-  if (kind === "weekly") {
+  if (kind === "weekly" && phase === "items") {
+    // first pass selects and writes items only — the extras come from pass two
+    if (data.diagram != null) err(`weekly first pass: "diagram" must be null — the second pass writes it`);
+    if (data.quiz != null) err(`weekly first pass: "quiz" must be null — the second pass writes it`);
+    if (data.task != null) err(`weekly first pass: "task" must be null — the second pass writes it`);
+  } else if (kind === "weekly") {
     const d = data.diagram;
     if (!d) err(`weekly has no diagram`);
     else {

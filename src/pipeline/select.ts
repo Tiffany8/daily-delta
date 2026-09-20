@@ -138,7 +138,7 @@ const SCHEMA_SPEC = `## Exact output schema (v1.1 — every field name and shape
   "held":    [ { "id": "kebab-id", "note": "one line — what it is and why it can wait for Sunday" } ],
   "footer_note": null,
   "run_log": "one audit line",
-  "diagram": null, "quiz": null, "task": null   // daily; weekly fills these per the prompt
+  "diagram": null, "quiz": null, "task": null   // null in THIS reply for both kinds — the weekly's diagram/quiz/task are written by a second pass
 }
 
 // Item — all of these fields, exactly these names:
@@ -229,7 +229,9 @@ Mechanical requirements (the validator enforces these):
 - Every URL you cite must be copied verbatim from the candidate bundle below.
 - Every sources[] entry needs "date" (YYYY-MM-DD) — copy the candidate's date. Never invent one; if a candidate shows no date, cite a dated source for the same story or pick a different candidate.
 - "run_log": one line per the prompt's run_log section, including which item (if any) was the unsignalled exploration pick.${
-    opts.kind === "daily" ? `\n- "diagram": null, "quiz": null, "task": null — daily.` : ""
+    opts.kind === "daily"
+      ? `\n- "diagram": null, "quiz": null, "task": null — daily.`
+      : `\n- "diagram": null, "quiz": null, "task": null — a second pass writes the weekly extras from your selection; return null for all three even where the prompt describes them.`
   }
 
 ## The last 8 editions (do not repeat these stories)
@@ -276,7 +278,7 @@ export function evaluateReply(ctx: SelectContext, text: string): Evaluation {
   const existing = new Set(ctx.existingIds);
   try {
     const digest = parseJson(text);
-    const v = validateDigest(digest, ctx.kind);
+    const v = validateDigest(digest, ctx.kind, "items");
     const errors = [...v.errors, ...groundingErrors(digest, corpus)];
     const dupes = (digest.items ?? [])
       .map((it: any) => it?.id)
@@ -297,6 +299,105 @@ export function retryMessage(errors: string[]): string {
     .join("\n")}`;
 }
 
+// ---------------------------------------------------------------------------
+// Weekly second pass — diagram, quiz, task, written FROM the first pass's
+// selection. Split from the select call because one generation carrying
+// items + SVG + quiz + task was measured blowing through Vercel's 800s
+// Fluid ceiling (the 2026-09-20 weekly, twice); two calls halve the output
+// per invocation, and each gets its own durable step. PRD §7 records this.
+
+const EXTRAS_SCHEMA = `## Exact output schema — ONE JSON object with exactly these three top-level keys:
+
+{
+  "diagram": {
+    "mode": "week|concept",
+    "concept": "named when mode is concept, else null",
+    "alt": "one sentence for screen readers",
+    "caption": "one or two sentences; a 'week' caption must say the structure is a synthesis",
+    "svg": "<svg viewBox=…>…</svg>"
+  },
+  "quiz": [ { "item": "<item id from the digest>", "type": "mc|short", "prompt": "…", "options": ["…"] , "answer": 0, "explanation": "…" } ],
+  "task": { "title": "…", "est_minutes": 20, "verifies": ["<item id>"], "steps": ["…"], "keeps": "one line — what she keeps afterwards" }
+}
+
+Exactly 5 quiz questions. "mc" needs "options" (an array) and "answer" (the 0-based index of the correct option); "short" has "options": null and "answer" as the model answer string. The svg is complete and inline — no external references, no scripts.`;
+
+/** JSON-serializable, so it can live in an Inngest step result. */
+export interface ExtrasContext {
+  system: string;
+  initialUser: string;
+}
+
+export async function buildExtrasContext(digest: Digest): Promise<ExtrasContext> {
+  const docs = await loadDocs();
+  // the pipeline prompt carries the weekly diagram/quiz/task rules; SOURCES.md
+  // is selection-time material and stays out of this call
+  const system = `${docs.prompt}
+
+---
+
+# PROFILE.md (the only facts about her work you may assert)
+
+${docs.profile}`;
+
+  const compact = {
+    id: digest.id,
+    date: digest.date,
+    items: digest.items.map((it: any) => {
+      const { media, ...rest } = it;
+      return media ? { ...rest, media: { ...media, thumb: undefined } } : rest;
+    }),
+    shipped: (digest.shipped ?? []).map((s: any) => s.line),
+    held: (digest.held ?? []).map((h: any) => ({ id: h.id, note: h.note })),
+  };
+
+  const initialUser = `The weekly digest's items are already selected and written (below). Your job is only the second pass: the diagram, the quiz, and the task, per the prompt's weekly sections.
+
+Return ONE JSON object matching the schema below — no prose, no code fences.
+
+${EXTRAS_SCHEMA}
+
+Mechanical requirements (the validator enforces these):
+- Exactly 5 quiz questions; every "item" and every task "verifies" entry is one of these item ids: ${digest.items
+    .map((i) => i.id)
+    .join(", ")}
+- diagram.mode is the honest pick per the prompt — a forced "week" diagram is worse than a clean "concept" one.
+
+## The digest (first pass output)
+
+${JSON.stringify(compact, null, 1)}`;
+
+  return { system, initialUser };
+}
+
+/** One extras model call — its own durable step in the Inngest function. */
+export async function extrasAttempt(ctx: ExtrasContext, messages: ChatMessage[]) {
+  return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 20_000 });
+}
+
+/** Deterministic: parse + merge + full weekly validation. Safe outside a step. */
+export function evaluateExtrasReply(digest: Digest, text: string): Evaluation {
+  try {
+    const extras = parseJson(text);
+    const merged: any = {
+      ...digest,
+      diagram: extras.diagram ?? null,
+      quiz: extras.quiz ?? null,
+      task: extras.task ?? null,
+    };
+    const v = validateDigest(merged, "weekly");
+    const errors = [...v.errors];
+    const ids = new Set(digest.items.map((i) => i.id));
+    (Array.isArray(extras.quiz) ? extras.quiz : []).forEach((q: any, i: number) => {
+      if (typeof q?.item === "string" && q.item && !ids.has(q.item))
+        errors.push(`quiz[${i}].item "${q.item}" is not an item id in this digest`);
+    });
+    return { digest: errors.length ? null : (merged as Digest), errors, warnings: v.warnings };
+  } catch (e) {
+    return { digest: null, errors: [`reply was not parseable JSON: ${String(e).slice(0, 200)}`], warnings: [] };
+  }
+}
+
 // The composed loop, for the CLI runner (no per-invocation timeout there).
 // The Inngest function drives the same pieces with one step per attempt.
 export async function selectAndWrite(opts: {
@@ -311,15 +412,38 @@ export async function selectAndWrite(opts: {
   let lastErrors: string[] = [];
 
   // up to two retries with the error text in the prompt (PRD §6.1)
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  let selection: Selection | null = null;
+  for (let attempt = 1; attempt <= 3 && !selection; attempt++) {
     const call = await selectAttempt(ctx, messages);
     costUsd += call.costUsd;
     const ev = evaluateReply(ctx, call.text);
-    if (ev.digest) return { digest: ev.digest, attempts: attempt, costUsd, warnings: ev.warnings };
-    lastErrors = ev.errors;
-    messages.push({ role: "assistant", content: call.text });
-    messages.push({ role: "user", content: retryMessage(ev.errors) });
+    if (ev.digest) selection = { digest: ev.digest, attempts: attempt, costUsd, warnings: ev.warnings };
+    else {
+      lastErrors = ev.errors;
+      messages.push({ role: "assistant", content: call.text });
+      messages.push({ role: "user", content: retryMessage(ev.errors) });
+    }
   }
+  if (!selection) throw new Error(`select+write failed validation after 3 attempts:\n${lastErrors.join("\n")}`);
+  if (opts.kind !== "weekly") return selection;
 
-  throw new Error(`select+write failed validation after 3 attempts:\n${lastErrors.join("\n")}`);
+  // weekly second pass, same retry contract
+  const exCtx = await buildExtrasContext(selection.digest);
+  const exMessages: ChatMessage[] = [{ role: "user", content: exCtx.initialUser }];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const call = await extrasAttempt(exCtx, exMessages);
+    costUsd += call.costUsd;
+    const ev = evaluateExtrasReply(selection.digest, call.text);
+    if (ev.digest)
+      return {
+        digest: ev.digest,
+        attempts: selection.attempts + attempt,
+        costUsd,
+        warnings: [...selection.warnings, ...ev.warnings],
+      };
+    lastErrors = ev.errors;
+    exMessages.push({ role: "assistant", content: call.text });
+    exMessages.push({ role: "user", content: retryMessage(ev.errors) });
+  }
+  throw new Error(`weekly extras failed validation after 3 attempts:\n${lastErrors.join("\n")}`);
 }
