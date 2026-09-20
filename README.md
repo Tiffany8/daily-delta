@@ -5,10 +5,15 @@ what the build has done so far and the decisions the PRD left open.
 
 ## Status: build order step 2 (PRD §10)
 
-Done: schema, fixture import with validation report, all four public routes.
-Deploy: `./scripts/provision.sh` creates the Supabase project, applies the
-migration, imports the fixtures, and deploys to Vercel — idempotent, run it
-again if it stops partway.
+Done: schema, fixture import with validation report, all four public routes,
+deployed to **https://daily-delta-pearl.vercel.app** (Supabase project
+`vhidtzwftcrvsbbbmfho`, Vercel project `daily-delta`).
+Production `DATABASE_URL` is the Supabase **transaction pooler**
+(`postgres.<ref>@aws-0-us-east-1.pooler.supabase.com:6543`) with
+`?sslmode=require` — the direct `db.<ref>` host is IPv6-only. `db.ts` strips
+the sslmode param and applies TLS itself; pg would otherwise treat it as
+verify-full and reject the pooler's cert.
+`./scripts/provision.sh` remains as the idempotent re-provisioning path.
 Not built (deliberately): pipeline, Inngest, PWA, service worker, push,
 interaction (Done/thumbs/Keep/Remove/quiz grading), `/kept`, `/admin`.
 
