@@ -1,0 +1,11 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Alternate: DD, for the two-word name (Daily Delta / Daily Diff) -->
+  <rect width="1024" height="1024" rx="224" fill="#1a1a2e"/>
+  <line x1="232" y1="280" x2="232" y2="744" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+  <path d="M232 280 L360 280 Q510 280 510 512 Q510 744 360 744 L232 744"
+        fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="560" y1="280" x2="560" y2="744" stroke="#ffffff" stroke-width="36" stroke-linecap="round"/>
+  <path d="M560 280 L688 280 Q838 280 838 512 Q838 744 688 744 L560 744"
+        fill="none" stroke="#ffffff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="694" cy="512" r="78" fill="#80513d"/>
+</svg>

@@ -1,4 +1,4 @@
-# Daily Delta v2
+# Delta v2
 
 A personal AI/engineering digest for one reader. A scheduled pipeline writes one
 JSON digest per weekday; a PWA renders it. `PRD.md` is the spec, `BUILD.md` is

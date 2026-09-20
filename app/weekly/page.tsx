@@ -1,4 +1,5 @@
 import { Edition } from "@/components/Edition";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { getLatestWeekly, getAdjacent } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +20,7 @@ export default async function WeeklyPage() {
           <p className="note nav-links">
             <a href="/">Today</a>
             <a href="/archive">Archive</a>
+            <ThemeToggle />
           </p>
         </footer>
       </div>

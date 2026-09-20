@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Digest, Item, Action } from "@/lib/digest";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 // One renderer with variants per section (PRD §13.4) — v1's single function
 // with branches got unwieldy, so each piece is its own small component, but
@@ -54,7 +55,7 @@ function ActionRow({ action }: { action: Action }) {
       </details>
     );
   }
-  // read — neutral, not terracotta: reading is optional, the highlights carry it
+  // read — neutral, no accent: reading is optional, the highlights carry it
   return (
     <details className="action-steps">
       <summary>
@@ -121,7 +122,7 @@ function ItemBlock({ item }: { item: Item }) {
 function QuietDay() {
   return (
     <div className="quiet">
-      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style={{ color: "var(--accent-light)" }}>
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style={{ color: "var(--accent-line)" }}>
         <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="1.3" strokeDasharray="3 5" />
         <line x1="13" y1="20" x2="27" y2="20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
@@ -232,7 +233,7 @@ export function Edition({
     <div className="frame">
       <header>
         <div className="masthead">
-          <span className="wordmark">{isWeekly ? "Weekly Delta" : "Daily Delta"}</span>
+          <span className="wordmark">{isWeekly ? "Delta · Weekly" : "Delta"}</span>
           {number != null && <span className="number">No. {String(number).padStart(3, "0")}</span>}
         </div>
         <h1 className="date">{editionDate(digest.date)}</h1>
@@ -302,6 +303,7 @@ export function Edition({
         <p className="note nav-links">
           {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
           <a href="/archive">Archive</a>
+          <ThemeToggle />
         </p>
       </footer>
     </div>

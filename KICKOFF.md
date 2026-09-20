@@ -1,6 +1,6 @@
 # Kickoff — paste this into the new session
 
-> I'm building Daily Delta v2: a personal AI/engineering digest. Read `PRD.md` in full
+> I'm building Delta v2: a personal AI/engineering digest. Read `PRD.md` in full
 > before writing any code — it's the spec, and §4 (content rules) is the part that took
 > two weeks of real iteration to arrive at. Don't re-derive it.
 >

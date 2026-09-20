@@ -1,4 +1,5 @@
 import { getArchiveItems, type ArchiveRow } from "@/lib/queries";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ export default async function ArchivePage() {
 
       <footer className="archive-foot">
         <p className="expiry-note">Anything you don&rsquo;t keep clears itself after 60 days.</p>
+        <ThemeToggle />
       </footer>
     </div>
   );

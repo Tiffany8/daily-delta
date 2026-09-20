@@ -1,4 +1,4 @@
-# PRD — Daily Delta v2
+# PRD — Delta v2
 
 **Status:** ready to build
 **Owner:** Tiffany
@@ -449,50 +449,68 @@ One push per edition, around 6:30am Eastern. Body is the top headline. Tapping o
 
 ### 9.5 Design
 
-**Do not port v1's visual styling.** v1 used IBM Plex on cool slate and teal — a generic developer-tool palette that has nothing to do with Tiffany's own work. v2 is drawn from the Lab Notebook theme (`blog.tiffanyphd.dev`), so the digest looks like it came from the same desk as the blog.
+**Do not port v1's visual styling.** v1 used IBM Plex on cool slate and teal — a generic developer-tool palette that has nothing to do with Tiffany's own work. v2 uses the DotTif **Scientific Clarity** palette: the brand guide reserves the warm Lab Notebook variant for editorial and blog content and excludes it from product UI, so Delta reads as a sibling product (Prise, Sis, Stashed, Capsule), not a blog page.
 
-The mockups are the reference for spacing, hierarchy and colour — but **their `width: 390px; height: <n>px` roots are design-tool artboards, not the layout.** The real container is a fluid single column. These values are the corrected, contrast-checked set — the original spec had three tokens under WCAG AA as text (`--muted` 2.98:1, `--accent` 3.09:1, `--accent-dark` 4.47:1) and near-invisible tinted chip backgrounds (1.06–1.11:1 against the page).
+The mockups are the reference for spacing, hierarchy and colour — but **their `width: 390px; height: <n>px` roots are design-tool artboards, not the layout.** The real container is a fluid single column.
 
 ```css
-/* light — "paper". Contrast against #faf8f5 noted. */
---bg:        #faf8f5;   --bg-paper:  #f5f1e8;   --bg-card:   #fffef9;
---rule:      #e8e0d4;
---ink:       #2c2c2c;   /* 13.2:1 */
---body:      #5c5347;   /*  7.1:1 */
---muted:     #756958;   /*  5.1:1 */
+:root {
+  --bg:        #f8f7f4;
+  --card:      #ffffff;
+  --subtle:    #f0efec;
+  --rule:      #e8e6e1;
 
---accent:      #c17c74; /* DECORATIVE ONLY — borders, rules, dots. Never text. */
---accent-ink:  #96483E; /*  6.0:1 — accent used as text or a link */
---accent-fill: #A8574C; /*  5.0:1 with --bg-card text — filled buttons */
---accent-light: #e8ccc8; --accent-subtle: #f9f0ee;
+  --ink:       #1a1a2e;   /* 15.9:1 */
+  --body:      #4a4a5c;   /*  8.1:1 */
+  --muted:     #5a5a6c;   /*  6.3:1 — see the note below */
 
-/* dark — "lamplight". Warm near-black, never slate. */
---bg:        #1a1714;   --bg-card:   #241f1b;   --rule:      #3a332c;
---ink:       #f0ebe3;   --body:      #c2b7a9;   --muted:     #A79A8A; /* 6.5:1 */
---accent:    #d99b93;   --accent-ink: #E0A79F;  /* 8.7:1 */
+  --accent:      #80513d; /*  6.2:1 as text, 6.6:1 as a fill with white */
+  --accent-soft: #f4efec;
+  --accent-line: #d8c4bb;
+}
 
-/* type */
---font-serif: 'Newsreader', Georgia, serif;      /* dates, headlines */
---font-sans:  'DM Sans', system-ui, sans-serif;  /* body, controls */
---font-mono:  'JetBrains Mono', monospace;       /* every machine fact */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117; --card: #161b22; --subtle: #21262d; --rule: #30363d;
+    --ink: #c9d1d9; --body: #8b949e; --muted: #8b949e;
+    --accent: #58a6ff; --accent-soft: #12263f; --accent-line: #264063;
+  }
+}
 ```
 
-Tag chips are **solid fills** (the old tinted backgrounds measured 1.06–1.11:1 against the page — invisible as objects). Light: white-ish text (`--bg-card`) on the fill; dark: dark text (`#1a1714`) on a light fill. The same five values colour the archive and Still-open dots. `shift` is deliberately off the terracotta so the accent belongs to actions alone.
+Dark follows `prefers-color-scheme` by default; a muted sun/moon footer button pins the other side via `data-theme` on `<html>`, applied before first paint from `localStorage`. Toggling back to what the OS already prefers clears the override, so the page follows the OS again. iOS keeps that storage separate between the installed PWA and the Safari tab (§9.2) — acceptable for a display preference; move it server-side at step 5 only if setting it twice grates.
+
+**`--muted` is deliberately not the brand's value.** `--dtl-light-text-muted: #8a8a9c` measures **3.16:1** on `#f8f7f4` and fails AA for small text — and `--muted` carries every meta line, source name and run-log line on the page. `#5a5a6c` is the same hue at 6.3:1. Worth fixing in `design-tokens.css` too; it will bite any DotTif product that uses it.
+
+**The accent is `#80513d`** — Specimen Blue's recipe rotated to clay. Distinct from the parent blue and from Sis sage, so Delta reads as a sibling rather than a variant. It is the only warm thing on the page, which is what makes "accent means you can act on it" legible now.
+
+Tag chips are **solid fills** — white text on the fill in light, dark text (`#0d1117`) on a light fill in dark. All 5.0–7.7:1 against the page in light, 6.6–8.6:1 in dark. The same five values colour the archive and Still-open dots. `shift` takes Specimen Blue now that the accent has moved off it.
 
 | tag | light fill | dark fill |
 |---|---|---|
-| `shift` | `#A8481C` | `#E0917F` |
-| `lesson` | `#8A5A00` | `#D8B45C` |
-| `technique` | `#3E6B2E` | `#9DC47B` |
-| `debate` | `#6B3F75` | `#C093CC` |
-| `landscape` | `#2F5674` | `#8FB3D4` |
+| `shift` | `#3d5a80` | `#79a6e0` |
+| `lesson` | `#8a6408` | `#d6a83c` |
+| `technique` | `#3f6b4e` | `#68b585` |
+| `debate` | `#63407a` | `#b08ac9` |
+| `landscape` | `#4a5568` | `#8e9bb3` |
+
+Type — four faces, one job each:
+
+```css
+--font-display:   'Playfair Display', Georgia, serif;   /* date, headlines */
+--font-editorial: 'Source Serif 4', Georgia, serif;     /* italic captions, primers */
+--font-body:      'DM Sans', system-ui, sans-serif;     /* body, controls */
+--font-mono:      'JetBrains Mono', monospace;          /* every machine fact */
+```
+
+Playfair runs lighter than Newsreader did: the date is **31px / 500**, item headlines **22px / 600 / 1.3**. Nothing below 20px uses it — its hairlines get fragile. Source Serif 4 italic carries the diagram caption, the Kept intro and the quiet-day line.
 
 Four rules that carry the look, and are worth defending against later "improvements":
 
-1. **Terracotta is only ever used for something you can act on** — the action row, links, Done, the weekly task. Everything else is ink on paper. The moment the accent decorates a heading, the page stops telling you where to look.
+1. **The accent is only ever used for something you can act on** — the action row, links, Done, the weekly task. Everything else is ink on paper. It is the only warm colour on a cool page; the moment it decorates a heading, the page stops telling you where to look.
 2. **Rules, not boxes.** Items are separated by hairlines on a continuous ground. Give each item a card and three items start to look like a feed.
-3. **Each face has one job.** Newsreader for the date and headlines (the part you read), DM Sans for body and controls, JetBrains Mono for every machine fact — counts, timings, tags, source names, run log. Body copy never goes in mono.
-4. **A design token is a colour plus the job it does.** `--accent` as a 1px border and `--accent` as 11px text are different requirements. Any token that lands under 4.5:1 as text gets a `-ink` sibling rather than being used as-is.
+3. **Each face has one job.** Playfair Display for the date and headlines (the part you read), Source Serif 4 for editorial italics, DM Sans for body and controls, JetBrains Mono for every machine fact — counts, timings, tags, source names, run log. Body copy never goes in mono.
+4. **A design token is a colour plus the job it does.** A colour as a 1px border and the same colour as 11px text are different requirements. Any token that lands under 4.5:1 as text gets a darker sibling rather than being used as-is.
 
 Measurements worth keeping: fluid single column — `width: 100%; max-width: 34rem` (544px) with 20px gutters, widening to `40rem` (~70ch) at ≥900px where body type grows to 17px, the date to 38px and headlines to 25px. No fixed heights anywhere; content determines height. Phone-scale type: `why_it_matters` at 14.5px / 1.58, headlines at 22px / 1.24 / 600. All touch targets ≥ 44px. Single column always — a digest of three items does not want a sidebar.
 
