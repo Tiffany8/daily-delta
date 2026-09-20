@@ -283,7 +283,7 @@ A `validateDigest(data, kind)` function runs before anything is written to the d
 
 ## 7. Pipeline
 
-One Inngest function per kind, sharing stages. Cron in UTC: `30 10 * * 1-5` daily, `0 11 * * 0` weekly. **Note the DST trap** — those are 6:30/7:00 Eastern during EDT and 5:30/6:00 once EST starts in November. Either shift them in November or compute the schedule from a timezone-aware library.
+One Inngest function per kind, sharing stages. Cron is timezone-aware (built at step 4, resolving the DST trap the second of the two ways this section originally offered): `TZ=America/New_York 30 6 * * 1-5` daily, `TZ=America/New_York 0 7 * * 0` weekly — 6:30/7:00 Eastern year-round, nothing to shift in November. (Originally specified as UTC `30 10 * * 1-5` / `0 11 * * 0`, which would have silently become 5:30/6:00 once EST started.)
 
 ```
 fetch    →  extract  →  select+write  →  validate  →  carry  →  persist  →  notify

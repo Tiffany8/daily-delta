@@ -10,6 +10,7 @@ import { SOURCES } from "../src/pipeline/sources";
 import { fetchAndExtract, type SourceResult } from "../src/pipeline/extract";
 import { selectAndWrite } from "../src/pipeline/select";
 import { computeCarry } from "../src/pipeline/carry";
+import { sourceHealthNote } from "../src/pipeline/health";
 import { enrichThumbnails } from "../src/pipeline/enrich";
 import { startRun, persistDigest, closeRun } from "../src/pipeline/persist";
 import { validateDigest } from "../src/lib/validate";
@@ -57,7 +58,14 @@ async function main() {
 
   const newIds = new Set(selection.digest.items.map((i) => i.id));
   const carried = carriedPreview.filter((i) => !newIds.has(i.id));
-  let digest: Digest = { ...selection.digest, id: digestId, items: [...selection.digest.items, ...carried] };
+  const healthNote = await sourceHealthNote(sourcesBad);
+  if (healthNote) console.log(`source health: ${healthNote}\n`);
+  let digest: Digest = {
+    ...selection.digest,
+    id: digestId,
+    items: [...selection.digest.items, ...carried],
+    footer_note: [selection.digest.footer_note, healthNote].filter(Boolean).join(" ") || null,
+  };
 
   const finalCheck = validateDigest(digest, kind);
   if (finalCheck.errors.length) throw new Error(`assembled digest failed validation: ${finalCheck.errors.join("; ")}`);

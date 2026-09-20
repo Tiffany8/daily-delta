@@ -3,8 +3,8 @@
 //
 // Each source is its own step.run so one 403 doesn't fail the run, and every
 // model call sits inside a durable step with automatic retry — the direct fix
-// for v1's silent hang. No cron yet: build step 3 triggers by hand
-// (Inngest dashboard → the function → Invoke), step 4 adds the schedule.
+// for v1's silent hang. Scheduled (build step 4) with the manual event kept
+// as a second trigger for re-runs and corrections.
 //
 // One deviation from the PRD's stage diagram, on purpose: fetch and extract
 // run per-source inside a single step. Splitting them would ship ~35 raw page
@@ -26,6 +26,7 @@ import {
 import { computeCarry } from "../pipeline/carry";
 import { enrichThumbnails } from "../pipeline/enrich";
 import { startRun, persistDigest, closeRun, failOpenRuns } from "../pipeline/persist";
+import { sourceHealthNote } from "../pipeline/health";
 import { validateDigest } from "../lib/validate";
 import { EXTRACT_MODEL, SELECT_MODEL } from "../pipeline/model";
 import type { Digest, DigestKind, Item } from "../lib/digest";
@@ -34,6 +35,15 @@ import type { Digest, DigestKind, Item } from "../lib/digest";
 function todayEastern(): string {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
 }
+
+// PRD §7 wants 6:30am / 7:00am Eastern. It offers two ways to dodge the DST
+// trap — edit the UTC cron each November, or schedule timezone-aware — and
+// this is the second: Inngest's TZ= prefix keeps the Eastern wall-clock time
+// across both DST transitions with nothing to remember.
+const CRON: Record<DigestKind, string> = {
+  daily: "TZ=America/New_York 30 6 * * 1-5",
+  weekly: "TZ=America/New_York 0 7 * * 0",
+};
 
 function makeDigestFunction(kind: DigestKind) {
   return inngest.createFunction(
@@ -44,7 +54,7 @@ function makeDigestFunction(kind: DigestKind) {
         await failOpenRuns(kind, String(error));
       },
     },
-    { event: `digest/${kind}.run` },
+    [{ event: `digest/${kind}.run` }, { cron: CRON[kind] }],
     async ({ event, step }) => {
       const date = (event.data?.date as string | undefined) ?? todayEastern();
       const digestId = `${date}-${kind}`;
@@ -111,6 +121,10 @@ function makeDigestFunction(kind: DigestKind) {
         );
       }
 
+      // source health footer (SOURCES.md): a source that just hit three
+      // consecutive failed runs is named once, in a line she'll see.
+      const healthNote = await step.run("source-health", () => sourceHealthNote(sourcesBad));
+
       // assemble: new items first, carried below, minus any id the model
       // used anyway. Deterministic code — safe outside a step.
       const newIds = new Set(selection.digest.items.map((i) => i.id));
@@ -119,6 +133,7 @@ function makeDigestFunction(kind: DigestKind) {
         ...selection.digest,
         id: digestId,
         items: [...selection.digest.items, ...carried],
+        footer_note: [selection.digest.footer_note, healthNote].filter(Boolean).join(" ") || null,
       };
 
       const finalCheck = validateDigest(digest, kind);
