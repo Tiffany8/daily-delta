@@ -42,7 +42,7 @@ Expect several rounds here. That's the work, not a setback.
 
 **Stop after:** three manual runs she's read and signed off on.
 
-**Notes:**
+**Notes:** Code done, deployed, committed (54a3a54). All stages as two Inngest functions (`digest-daily`, `digest-weekly`) served at `/api/inngest`; no cron. Each source is its own durable step — fetch+extract share the step so step state stays small (documented in `src/inngest/digest.ts`); structured sources (HN, arXiv, HF papers, YouTube, Bluesky) skip the extract model; a >50% extract-failure guard stops a gateway outage from publishing a manufactured quiet day. `validateDigest` retry loop verified live: a dry run on the free-tier model failed validation on attempt 1 (missing source dates), got the error text back, and passed on attempt 2. URL grounding is code, not trust — every cited URL must appear in the fetched corpus. Full local dry run: 47/48 sources ok (`bsky:403`), carry picked 4 freshest with right counts, valid digest out, $0.04 in model calls. `pipeline_docs` seeded to prod. Re-probe done: GitHub feeds/trending are 200 from real egress; smol AI moved to `news.smol.ai/rss.xml` (SOURCES.md updated). **Blocked on two account actions before the three sign-off runs:** (1) AI Gateway is on the free tier, which 403s Claude models — top up credits (Vercel → AI Gateway; ~$0.50–1.00/day expected); (2) install the Inngest integration from the Vercel Marketplace, redeploy so its env vars land, then Inngest dashboard → apps → sync `https://daily-delta-pearl.vercel.app/api/inngest` → Invoke `digest-daily`. `npm run pipeline` is the no-Inngest fallback trigger. Known wart, deliberate: re-running the same day replaces the edition but bumps carried items' `carry_count` again.
 
 ---
 
