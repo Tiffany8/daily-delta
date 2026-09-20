@@ -240,14 +240,15 @@ export function Edition({
         <div className="head-rule" />
       </header>
 
-      {isWeekly && <Weekly digest={digest} />}
-
       {!isWeekly && fresh.length === 0 && <QuietDay />}
       <main>
         {(isWeekly ? items : fresh).map((it) => (
           <ItemBlock key={it.id} item={it} />
         ))}
       </main>
+
+      {/* items first, then the synthesis of them — diagram, quiz, task (PRD §4.6 order) */}
+      {isWeekly && <Weekly digest={digest} />}
 
       {(digest.shipped ?? []).length > 0 && (
         <section className="section">
@@ -262,7 +263,9 @@ export function Edition({
 
       {(digest.held ?? []).length > 0 && (
         <section className="section">
-          <span className="section-label">Held for Sunday</span>
+          {/* a weekly's held items lost the 3–4-slot contest and wait for next week (§4.6);
+              a daily's are long-form deferred to Sunday (§4.5) */}
+          <span className="section-label">{isWeekly ? "Held for next week" : "Held for Sunday"}</span>
           {digest.held.map((h) => (
             <p key={h.id} className="held-line">
               {inline(h.note)}
