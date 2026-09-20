@@ -1,0 +1,304 @@
+import type { ReactNode } from "react";
+import type { Digest, Item, Action } from "@/lib/digest";
+
+// One renderer with variants per section (PRD §13.4) — v1's single function
+// with branches got unwieldy, so each piece is its own small component, but
+// there is one Item component, not one per tag.
+
+const WEEKDAY_FMT = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+function editionDate(date: string): string {
+  return WEEKDAY_FMT.format(new Date(`${date}T00:00:00Z`));
+}
+
+// **bold** and `code` — the only markdown shipped[] lines use.
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("`") && part.endsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
+    return part;
+  });
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function ActionRow({ action }: { action: Action }) {
+  if (!action || action.kind === "none") return null;
+  if (action.kind === "change") {
+    return (
+      <details className="action-steps">
+        <summary>
+          <span className="action-row change">
+            <span className="label">
+              Do it — {action.steps.length} step{action.steps.length === 1 ? "" : "s"} in {action.target}
+            </span>
+            {action.est_minutes != null && <span className="est">{action.est_minutes} min</span>}
+          </span>
+        </summary>
+        <ol className="steps-list">
+          {action.steps.map((s, i) => (
+            <li key={i}>{inline(s)}</li>
+          ))}
+        </ol>
+      </details>
+    );
+  }
+  // read — neutral, not terracotta: reading is optional, the highlights carry it
+  return (
+    <details className="action-steps">
+      <summary>
+        <span className="action-row">
+          <span className="label">Read — {hostOf(action.url)}</span>
+          {action.est_minutes != null && <span className="est">{action.est_minutes} min</span>}
+        </span>
+      </summary>
+      <ul className="highlights">
+        {action.highlights.map((h, i) => (
+          <li key={i}>{inline(h)}</li>
+        ))}
+      </ul>
+      {action.why_read_anyway && (
+        <p className="why-read">
+          Why read anyway — {action.why_read_anyway}{" "}
+          <a href={action.url}>original ↗</a>
+        </p>
+      )}
+    </details>
+  );
+}
+
+function ItemBlock({ item }: { item: Item }) {
+  return (
+    <article className="item">
+      <div className="item-tags">
+        <span className={`tag-chip tag-${item.tag}`}>{item.tag}</span>
+        <span className="item-topic">{item.topic}</span>
+      </div>
+      <h2>{item.headline}</h2>
+      <p className="why">{inline(item.why_it_matters)}</p>
+      {item.media && (
+        <a className="media-card" href={item.media.url}>
+          {/* thumb is a data URI stored in the digest JSON */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={item.media.thumb} alt="" />
+          <span className="media-meta">
+            <span className="channel">{item.media.channel}</span>
+            <span>{item.media.minutes} min video</span>
+          </span>
+        </a>
+      )}
+      {item.primer && (
+        <details className="primer" open>
+          <summary>Primer — {item.primer.term}</summary>
+          {item.primer.text.map((p, i) => (
+            <p key={i}>{inline(p)}</p>
+          ))}
+        </details>
+      )}
+      <ActionRow action={item.action} />
+      <div className="sources">
+        {item.sources.map((s, i) => (
+          <a key={i} href={s.url}>
+            {s.name.toLowerCase()}
+          </a>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+function QuietDay() {
+  return (
+    <div className="quiet">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style={{ color: "var(--accent-light)" }}>
+        <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="1.3" strokeDasharray="3 5" />
+        <line x1="13" y1="20" x2="27" y2="20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+      <h2>Quiet day. Nothing needs your attention.</h2>
+      <p>Nothing cleared the bar today. That isn&rsquo;t a failure — it&rsquo;s the filter doing its job instead of padding the page.</p>
+    </div>
+  );
+}
+
+function Weekly({ digest }: { digest: Digest }) {
+  const d = digest.diagram;
+  return (
+    <>
+      {d && (
+        <div className="diagram-card">
+          <div className="diagram-head">
+            <span className="section-label">{d.mode === "concept" ? "One concept" : "The week"}</span>
+            {d.concept && <span className="concept-name">{d.concept}</span>}
+          </div>
+          <div role="img" aria-label={d.alt} dangerouslySetInnerHTML={{ __html: d.svg }} />
+          <p className="caption" dangerouslySetInnerHTML={{ __html: d.caption }} />
+        </div>
+      )}
+      {(digest.quiz ?? []).length > 0 && (
+        <div className="quiz-block">
+          <span className="section-label">Check yourself</span>
+          {digest.quiz!.map((q, i) => (
+            <div key={i}>
+              <p className="quiz-q">{q.prompt}</p>
+              {q.type === "mc" && (
+                <div className="quiz-options" style={{ marginTop: 10 }}>
+                  {q.options!.map((o, j) => (
+                    <span key={j} className="quiz-option">
+                      {o}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <details className="quiz-answer" style={{ marginTop: 10 }}>
+                <summary>Answer</summary>
+                <div className="explanation">
+                  {q.type === "mc" && typeof q.answer === "number" && (
+                    <strong>{q.options![q.answer]}. </strong>
+                  )}
+                  {inline(q.explanation)}
+                </div>
+              </details>
+            </div>
+          ))}
+        </div>
+      )}
+      {digest.task && (
+        <div className="task-card">
+          <div className="task-head">
+            <span className="task-label">This week&rsquo;s task</span>
+            <span className="task-est">{digest.task.est_minutes} min</span>
+          </div>
+          <h2>{digest.task.title}</h2>
+          <ol>
+            {digest.task.steps.map((s, i) => (
+              <li key={i}>{inline(s)}</li>
+            ))}
+          </ol>
+          {digest.task.keeps && <p className="keeps">Leaves behind: {digest.task.keeps}</p>}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function Edition({
+  digest,
+  number,
+  prev,
+  next,
+}: {
+  digest: Digest;
+  number: number | null;
+  prev: { id: string; date: string } | null;
+  next: { id: string; date: string } | null;
+}) {
+  const items = digest.items ?? [];
+  const fresh = items.filter((it) => (it.carry_count ?? 0) === 0);
+  const carried = items
+    .filter((it) => (it.carry_count ?? 0) > 0)
+    .sort((a, b) => b.first_seen.localeCompare(a.first_seen)); // freshest first (§8)
+  const actMinutes = fresh.reduce(
+    (n, it) => n + (it.action?.kind === "change" ? it.action.est_minutes ?? 0 : 0),
+    0
+  );
+  const isWeekly = digest.type === "weekly";
+
+  const meta = isWeekly
+    ? [
+        `${fresh.length} items`,
+        digest.diagram ? "1 diagram" : null,
+        digest.quiz?.length ? `${digest.quiz.length} questions` : null,
+        digest.task ? "1 task" : null,
+      ]
+    : [
+        fresh.length ? `${fresh.length} new` : "Nothing new",
+        carried.length ? `${carried.length} still open` : null,
+        fresh.length ? "~60 s" : null,
+        actMinutes ? `${actMinutes} min if you act` : null,
+      ];
+
+  return (
+    <div className="frame">
+      <header>
+        <div className="masthead">
+          <span className="wordmark">{isWeekly ? "Weekly Delta" : "Daily Delta"}</span>
+          {number != null && <span className="number">No. {String(number).padStart(3, "0")}</span>}
+        </div>
+        <h1 className="date">{editionDate(digest.date)}</h1>
+        <p className="meta-line">{meta.filter(Boolean).join(" · ")}</p>
+        <div className="head-rule" />
+      </header>
+
+      {isWeekly && <Weekly digest={digest} />}
+
+      {!isWeekly && fresh.length === 0 && <QuietDay />}
+      <main>
+        {(isWeekly ? items : fresh).map((it) => (
+          <ItemBlock key={it.id} item={it} />
+        ))}
+      </main>
+
+      {(digest.shipped ?? []).length > 0 && (
+        <section className="section">
+          <span className="section-label">Also shipped</span>
+          {digest.shipped.map((s, i) => (
+            <p key={i} className="shipped-line">
+              {inline(s.line)}
+            </p>
+          ))}
+        </section>
+      )}
+
+      {(digest.held ?? []).length > 0 && (
+        <section className="section">
+          <span className="section-label">Held for Sunday</span>
+          {digest.held.map((h) => (
+            <p key={h.id} className="held-line">
+              {inline(h.note)}
+            </p>
+          ))}
+        </section>
+      )}
+
+      {!isWeekly && carried.length > 0 && (
+        <section className="carried">
+          <span className="section-label">Still open · {carried.length}</span>
+          {carried.map((it) => (
+            <span key={it.id} className="carried-row">
+              <span className={`dot dot-${it.tag}`} />
+              <span className="headline">{it.headline}</span>
+              <span className="carry-n">×{it.carry_count}</span>
+            </span>
+          ))}
+        </section>
+      )}
+
+      {digest.footer_note && (
+        <section className="section" style={{ borderBottom: "none" }}>
+          <span className="section-label">Run note</span>
+          <p className="held-line">{inline(digest.footer_note)}</p>
+        </section>
+      )}
+
+      <footer className="page-footer">
+        <p className="note">
+          {prev && <a href={`/d/${prev.id}`}>‹ {prev.date.slice(5)}</a>}
+        </p>
+        <p className="note">
+          {next && <a href={`/d/${next.id}`}>{next.date.slice(5)} ›</a>}
+        </p>
+      </footer>
+    </div>
+  );
+}
