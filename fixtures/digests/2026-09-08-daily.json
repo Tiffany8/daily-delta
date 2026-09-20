@@ -1,0 +1,126 @@
+{
+  "date": "2026-09-08",
+  "footer_note": "PROFILE.md 'Unknown' section still unfilled. Statements about Policy Assistant's internals are phrased conditionally. `ant apply` steps assume the standard `ant` CLI install path — verify against platform.claude.com docs before running.",
+  "held": [
+    {
+      "id": "fable-piano-hack",
+      "note": "Ask HN: 'Fable hacked my piano' (178 pts, Sep 5) — AI agent reverse-engineered a proprietary piano MIDI format. Single HN source; needs practitioner coverage on the sandboxing/permissions angle before it earns a slot."
+    }
+  ],
+  "id": "2026-09-08-daily",
+  "items": [
+    {
+      "action": {
+        "est_minutes": 60,
+        "kind": "change",
+        "steps": [
+          "Update the `ant` CLI to ≥ 1.30.0 (check the install docs at platform.claude.com)",
+          "Run `ant apply --help` to see which resource types (agents, skills, memory-stores, environments, deployments) map to YAML",
+          "Export one existing agent definition and rewrite it as a `.yaml` file",
+          "Run `ant apply` and inspect `claude-lock.json` — confirm version tracking works before migrating the rest"
+        ],
+        "target": "Policy Assistant agent definitions"
+      },
+      "carry_count": 0,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-08-daily",
+      "headline": "`ant apply` ships — Claude agents and skills deployable from YAML",
+      "id": "ant-apply-agents-as-code",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-03",
+          "name": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "Claude Platform CLI v1.30.0 adds `ant apply`, which syncs agents, environments, skills, memory stores, and deployments declared as YAML files — and generates a `claude-lock.json` lockfile to track resource versions across deploys. This is the same infrastructure-as-code pattern that made Terraform the default for cloud infrastructure: you write what you want, the tool diffs and applies. If you're managing Policy Assistant's protocol definitions through the dashboard or by hand, this is the upgrade path to reproducible, version-tracked agent configs. Worth an afternoon to convert one agent definition to YAML and see if the schema maps cleanly onto your protocols structure."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 0,
+      "convergence": 2,
+      "diagram": null,
+      "first_seen": "2026-09-08-daily",
+      "headline": "Fable 5.1's published system prompt: copyright walls up, harm reduction URLs in",
+      "id": "fable-system-prompt-diff",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-02",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Sep/2/claudes-new-system-prompt/"
+        },
+        {
+          "date": "2026-09-01",
+          "name": "Anthropic (published prompt)",
+          "url": "https://www.anthropic.com/claude/artifacts"
+        }
+      ],
+      "tag": "lesson",
+      "tier": 1,
+      "topic": "models",
+      "why_it_matters": "Simon Willison dissected Anthropic's updated published system prompt for Fable 5.1. Two changes that matter for anyone building on the API: copyright limits are now broader — Claude refuses to reproduce even portions of songs, poems, or books through any method, including code-generated SVGs and ASCII art — and when asked to generate something resembling protected content, it creates an original design rather than refusing flat. Test any content pipelines you have against this. The tone guideline 'accountability without self-abasement' is now explicit text in the prompt: Claude acknowledges errors without over-apologizing, which is the behavior you want in an agent that raises policy conflicts or surfaces evaluation failures. The notable gap: substantial sections are still unpublished, including the full `end_conversation` tool spec — the published prompt is significantly smaller than the live one."
+    },
+    {
+      "action": {
+        "est_minutes": 6,
+        "highlights": [
+          "Agents interface with devices via `read` and `write` primitives — no side channels; the boundary is the typed interface contract",
+          "Device discovery works in standard formats: each device publishes natural-language documentation of its capabilities and parameters",
+          "Multi-device orchestration is built-in: agents can sequence steps across instruments and autonomously recover from errors",
+          "Built on MCP — same tool-calling pattern Claude Code already uses",
+          "Research preview only: early partners are biotech and quantum computing labs, not general software toolchains yet"
+        ],
+        "kind": "read",
+        "url": "https://www.anthropic.com/news/model-hardware-standard-research-preview",
+        "why_read_anyway": "The security model section shows exactly how Anthropic is thinking about 'agents with physical access' — the typed-interface approach translates directly to any agent with real-world tool access, not just lab robots."
+      },
+      "carry_count": 0,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-08-daily",
+      "headline": "Anthropic's Model Hardware Standard: typed read/write for agents touching real devices",
+      "id": "anthropic-model-hardware-standard",
+      "mastery": "unseen",
+      "quiz_worthy": false,
+      "sources": [
+        {
+          "date": "2026-08-27",
+          "name": "Anthropic",
+          "url": "https://www.anthropic.com/news/model-hardware-standard-research-preview"
+        }
+      ],
+      "tag": "lesson",
+      "tier": 1,
+      "topic": "agents",
+      "why_it_matters": "Anthropic's research preview defines a specification for how AI agents should discover, communicate with, and control physical laboratory equipment — using read/write primitives, natural-language device documentation, and MCP as the transport. Partners include Genentech and Carnegie Mellon. The part that generalizes beyond biotech: the sandboxing model. Agents get typed, declared access — no side channels — and the boundary is the interface contract, not the model. This is the reference implementation of 'agents with physical-world access done safely.' If your interest in agent safety and sandboxing is as an engineering problem, this is what a production answer looks like. And since it's built on MCP, the same tool-calling pattern Policy Assistant already uses would be the integration surface."
+    }
+  ],
+  "quiz": null,
+  "shipped": [
+    {
+      "line": "**GPT-6 Astra** (OpenAI, Sep 3) — $10/M input · $50/M output, matches Fable 5 pricing; leads Fable on coding cost efficiency per Artificial Analysis; 99.9% ARC-AGI 3 with custom harness (62.7% default); API model id: `gpt-6-astra`",
+      "sources": [
+        {
+          "name": "OpenAI",
+          "url": "https://openai.com/blog/gpt-6-astra"
+        },
+        {
+          "name": "Simon Willison · 09-03",
+          "url": "https://simonwillison.net/2026/Sep/3/gpt6-astra/"
+        }
+      ]
+    }
+  ],
+  "task": null,
+  "type": "daily"
+}

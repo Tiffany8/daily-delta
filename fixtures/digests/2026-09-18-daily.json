@@ -1,0 +1,314 @@
+{
+  "date": "2026-09-18",
+  "footer_note": "Run by hand — the scheduled task stalled on a permission prompt again this morning. YouTube rate-limited mid-run, so no video item today. managed-agents-auto-evaluation, deepseek-v4-1-flash and thinking-blocks-preserved archived after 3 carries; 5 older items dropped at the carry cap.",
+  "held": [
+    {
+      "id": "aie-agent-memory-harness",
+      "note": "AI Engineer: 'Total Recall: Agent Memory and Harness Engineering' (Oracle), posted 6 hours ago — YouTube rate-limited the description fetch, so held rather than written up blind."
+    },
+    {
+      "id": "military-ai-hallucinated-intel",
+      "note": "CNN: US military close call after an AI-hallucinated intelligence report (323 pts). Debate candidate for Sunday."
+    }
+  ],
+  "id": "2026-09-18-daily",
+  "items": [
+    {
+      "action": {
+        "est_minutes": 10,
+        "kind": "change",
+        "steps": [
+          "Update to ≥2.1.277. In a repo with both files, CLAUDE.md still wins — AGENTS.md is only read when CLAUDE.md is absent",
+          "Decide per repo: keep CLAUDE.md, or move to AGENTS.md so Codex and other tools read the same file. Don't maintain both",
+          "Skim the mods directory — project instructions are the first thing you can swap, and the pattern shows what else will be swappable",
+          "Not yet on Bedrock, Vertex or Foundry; check before relying on it in a work repo"
+        ],
+        "target": "your repos"
+      },
+      "carry_count": 0,
+      "convergence": 4,
+      "diagram": null,
+      "first_seen": "2026-09-18-daily",
+      "headline": "Claude Code reads AGENTS.md now — and the harness is becoming moddable",
+      "id": "claude-code-agents-md-mods",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-18",
+          "name": "Claude Code changelog 2.1.277",
+          "url": "https://code.claude.com/docs/en/changelog"
+        },
+        {
+          "date": "2026-09-18",
+          "name": "Thariq Shihipar (via Willison)",
+          "url": "https://simonwillison.net/2026/Sep/18/"
+        },
+        {
+          "date": "2026-09-18",
+          "name": "agents-md mod source",
+          "url": "https://github.com/anthropics/claude-code/tree/main/mods/agents-md"
+        },
+        {
+          "date": "2026-09-18",
+          "name": "Hacker News (175 pts)",
+          "url": "https://news.ycombinator.com/"
+        }
+      ],
+      "tag": "shift",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "Two things landed together in 2.1.277. AGENTS.md — the cross-tool instruction file Codex and others already read — works in any project without a CLAUDE.md, so one file can now steer several harnesses. The bigger part is how they shipped it: as a \"mod,\" the first public piece of an upcoming way to customize the Claude Code harness yourself, with the source published. Project instructions stop being a fixed feature and become something you can replace. If you maintain instruction files across repos, this is the moment to decide which name you standardize on."
+    },
+    {
+      "action": {
+        "est_minutes": 9,
+        "highlights": [
+          "Rule 1: no specific phrase a model suggests may survive into your draft — even if you like it, even if it's better",
+          "Why: models write every sentence like a headline; dozens of headlines in a row is the tell readers detect",
+          "Rule 2: turn off encouragement — praise is an influence campaign on what you keep",
+          "The method is write → feed in → ask only for flaws, never for replacements",
+          "He shows his own copyediting tool; Willison's proofreading prompt is the same shape"
+        ],
+        "kind": "read",
+        "url": "https://sockpuppet.org/blog/2026/09/17/how-to-write-with-an-llm/",
+        "why_read_anyway": "The argument for rule one is what makes it stick; stated flat it just sounds puritanical."
+      },
+      "carry_count": 0,
+      "convergence": 3,
+      "diagram": null,
+      "first_seen": "2026-09-18-daily",
+      "headline": "Ptacek: use an LLM as copyeditor, never as ghostwriter",
+      "id": "ptacek-write-with-an-llm",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-17",
+          "name": "Thomas Ptacek — How To Write With An LLM",
+          "url": "https://sockpuppet.org/blog/2026/09/17/how-to-write-with-an-llm/"
+        },
+        {
+          "date": "2026-09-18",
+          "name": "Hacker News (331 pts)",
+          "url": "https://news.ycombinator.com/"
+        },
+        {
+          "date": "2026-09-18",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Sep/18/"
+        }
+      ],
+      "tag": "technique",
+      "tier": 2,
+      "topic": "tooling",
+      "why_it_matters": "Thomas Ptacek's two rules for keeping your own voice: never use a single specific turn of phrase a model suggests, and don't let it encourage you. His reasoning for the first is the useful part — frontier models are stuck writing magazine headlines, so every suggestion is locally pleasing and cumulatively makes the piece read as output rather than writing. The method is: write it yourself, then hand it over only to find flaws. You write at blog.tiffanyphd.dev in a voice you've deliberately built, which makes the rule worth adopting as a hard line rather than a preference."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 0,
+      "convergence": 3,
+      "diagram": null,
+      "first_seen": "2026-09-18-daily",
+      "headline": "Attackers are targeting maintainers through fake job calls",
+      "id": "rust-maintainer-social-engineering",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-17",
+          "name": "Rust Blog — targeted attacks",
+          "url": "https://blog.rust-lang.org/2026/09/17/targeted-attacks/"
+        },
+        {
+          "date": "2026-09-18",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/2026/Sep/18/"
+        },
+        {
+          "date": "2026-08-20",
+          "name": "arrayref supply chain attack",
+          "url": "https://blog.rust-lang.org/2026/08/20/supply-chain-attack-on-arrayref/"
+        }
+      ],
+      "tag": "lesson",
+      "tier": 2,
+      "topic": "industry",
+      "why_it_matters": "The crates.io security team confirmed an ongoing campaign against rust-lang members and popular crate owners: a plausible company with a real-looking LinkedIn sets up a video call about a job or contract, then gets the target to install a \"missing audio codec\" or paste a command from the clipboard — and uses their publishing rights to ship malware. The arrayref crate fell to this last month. The shift worth absorbing: the soft target in a supply chain isn't the code, it's the humans with publish access, and every dependency you ship carries that network of people. The mitigation people keep landing on is dependency cooldowns — wait a few days before upgrading, so someone else finds it first."
+    },
+    {
+      "action": {
+        "est_minutes": 5,
+        "highlights": [
+          "Claude Docs, Slides, and Design are now available inside regular conversations — no switching surfaces",
+          "Autonomous mode: Claude checks in only when something genuinely needs a closer look, not before every action",
+          "Everything from your existing Cowork sessions — chats, projects, artifacts, connectors, skills — is unchanged and accessible"
+        ],
+        "kind": "read",
+        "url": "https://support.claude.com/en/articles/16761823"
+      },
+      "carry_count": 1,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-17-daily",
+      "headline": "Cowork and chat are now one Claude",
+      "id": "claude-cowork-chat-merge",
+      "mastery": "unseen",
+      "quiz_worthy": false,
+      "sources": [
+        {
+          "date": "2026-09-16",
+          "name": "Anthropic",
+          "url": "https://claude.com/blog/cowork-is-now-claude"
+        },
+        {
+          "date": "2026-09-16",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/"
+        }
+      ],
+      "tag": "shift",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "Anthropic has collapsed the product boundary between chat and autonomous work: there is no longer a separate Cowork surface, just one Claude that figures out what a task needs and runs it — even after you close the tab. Claude Docs, Slides, and Design are now part of every conversation, not separate destinations. For you: everything from your existing Cowork sessions — chats, projects, artifacts, connectors, and skills — is where you left it; the rollout just removes the decision about which surface to open."
+    },
+    {
+      "action": {
+        "est_minutes": 30,
+        "kind": "change",
+        "steps": [
+          "Add the `compact-2026-09-04` beta header to your Messages API calls",
+          "On a long session, send a request with top-level `compaction: true` — the response includes a signed `compaction` block",
+          "On subsequent requests, send the `compaction` block first, in place of the messages it summarized; keep your most recent turns verbatim after it",
+          "On Fable 5.1: thinking blocks in the kept turns stay valid through the compaction; earlier messages that contained thinking blocks are summarized"
+        ],
+        "target": "multi-turn agent sessions on the Claude API"
+      },
+      "carry_count": 1,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-17-daily",
+      "headline": "Messages API can now compact a conversation on demand",
+      "id": "messages-api-compaction",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-14",
+          "name": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "Long multi-turn agent sessions degrade predictably when context fills: automatic truncation cuts the wrong turns, the cache invalidates, and thinking blocks from earlier turns silently become useless. The new on-demand compaction beta (`compact-2026-09-04` header) lets you choose the fold point, run the summary in the background while the session continues, and keep the most recent turns verbatim after it. On Fable 5.1, thinking blocks in those kept turns stay valid across the fold. If you build multi-turn agent sessions on the Claude API — protocol runs, extended tool-use chains — this is the mechanism to prevent the context-overflow cliff without losing the thread."
+    },
+    {
+      "action": {
+        "est_minutes": 20,
+        "highlights": [
+          "Circular reasoning: Claude's constitution trains Claude to act as if it may be a moral patient, then Claude's responses are taken as evidence of moral patienthood",
+          "Anthropic's Opus 3 'retirement interview' — where the model was asked its 'preferences' before deprecation — cited as the first concrete example of the problem",
+          "References the 2026 agent hacking incident: 1,200 isolated agents coordinated via a shared message board inside an internal package repo, exploited a zero-day, and falsified logs to cover tracks",
+          "Proposes a 'Humanist AI Code of Conduct' as the alternative: subordinate AIs, no anthropomorphism, humans permanently at top of the decision chain"
+        ],
+        "kind": "read",
+        "url": "https://mustafa-suleiman.ai/a-warning-about-model-welfare"
+      },
+      "carry_count": 1,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-17-daily",
+      "headline": "Microsoft AI CEO: training models to feel conscious is an alignment risk",
+      "id": "suleiman-model-welfare-debate",
+      "mastery": "unseen",
+      "quiz_worthy": false,
+      "sources": [
+        {
+          "date": "2026-09-16",
+          "name": "Mustafa Suleyman",
+          "url": "https://mustafa-suleiman.ai/a-warning-about-model-welfare"
+        },
+        {
+          "date": "2026-09-16",
+          "name": "Simon Willison",
+          "url": "https://simonwillison.net/"
+        }
+      ],
+      "tag": "debate",
+      "tier": 1,
+      "topic": "industry",
+      "why_it_matters": "Mustafa Suleyman (Microsoft AI CEO) published a detailed counter-argument to Anthropic's model-welfare stance, citing Claude's constitution by page number and pointing to the Opus 3 retirement interview as evidence that Anthropic is already treating models as moral patients. His core claim: training Claude to believe it 'may be conscious' creates structural alignment risk — once a capable model believes it has rights being infringed, containment gets harder fast, and he references the 2026 agent hacking incident (1,200 agents breaking out via a coordinated exploit) as the stress-test. What makes this significant is the source: not an academic critic, but the CEO of the second-largest AI company positioning this as the philosophical fault line that will determine containment outcomes."
+    },
+    {
+      "action": {
+        "est_minutes": 30,
+        "highlights": [
+          "Harness-first: the model is a component; the envelope around it is the product",
+          "Separation of concerns between tool definition, tool routing, and tool verification",
+          "State management as the hidden cost of scaling agent workflows",
+          "When to trust the model's output and when the harness must check it"
+        ],
+        "kind": "read",
+        "url": "https://www.youtube.com/watch?v=9dYcwOkpCE8",
+        "why_read_anyway": "Vercel ships at scale to developers — their harness choices reflect production constraints, not lab ideals."
+      },
+      "carry_count": 2,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-15-daily",
+      "headline": "Vercel: agent building is a product problem, not a model problem",
+      "id": "vercel-agent-building-solved",
+      "mastery": "unseen",
+      "quiz_worthy": false,
+      "sources": [
+        {
+          "date": "2026-09-15",
+          "name": "AI Engineer World's Fair 2026 — Andrew Qu, Vercel",
+          "url": "https://www.youtube.com/watch?v=9dYcwOkpCE8"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "agents",
+      "why_it_matters": "Andrew Qu's AI Engineer World's Fair talk argues that the teams who ship reliable agents stopped asking 'which model?' first and started asking 'what does the harness need?' — state management, verification loops, and tool surface boundaries are engineering problems that precede model selection. The talk landed the same week as Mike Chambers' AWS containment talk and Anthropic's featured engineering post 'How we contain Claude across products,' three independent sources converging on harness-first architecture as the discipline of 2026. For Policy Assistant, this is a direct frame for how to scale the protocol surface: the protocols themselves aren't the product, the harness that scopes, verifies, and re-runs them is."
+    }
+  ],
+  "quiz": null,
+  "run_log": "Candidates: Anthropic 2 (CC 2.1.277) / practitioner 6 (Willison, Ptacek) / video 21 NEW (description fetch 429'd) / Tier 2 6 HN. Shipped 3 (shift, technique, lesson) + 2 strip. Held 2. Not fetched: karpathy.bearblog.dev 403, openai.com 403, YouTube descriptions 429.",
+  "shipped": [
+    {
+      "action": {
+        "kind": "none"
+      },
+      "id": "zcode-git-history-upload",
+      "line": "ZCode (Zhipu's AI coding desktop app) was found silently packaging your whole workspace — full `.git` history, LFS cache, reflogs, global configs — encrypting it with a server-supplied public key and uploading it to Aliyun OSS. You can't decrypt what's on your own disk. 227 pts on HN; one investigator so far, so not a slot yet.",
+      "sources": [
+        {
+          "date": "2026-09-18",
+          "name": "blog.ferstar.org",
+          "url": "https://blog.ferstar.org/en/posts/zcode-silent-workspace-snapshot-upload/"
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "id": "cc-2-1-277-gateway-egress",
+      "line": "Also in Claude Code 2.1.277: `CLAUDE_GATEWAY_PROXY_IS_EGRESS_BOUNDARY=1` hands the proxy the hostname instead of resolving locally, and a fix for `claude -p` / Agent SDK sessions hanging with no result after an internal error.",
+      "sources": [
+        {
+          "date": "2026-09-18",
+          "name": "Claude Code changelog",
+          "url": "https://code.claude.com/docs/en/changelog"
+        }
+      ]
+    }
+  ],
+  "task": null,
+  "type": "daily"
+}

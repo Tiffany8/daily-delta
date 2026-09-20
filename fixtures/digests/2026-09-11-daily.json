@@ -1,0 +1,234 @@
+{
+  "date": "2026-09-11",
+  "footer_note": "PROFILE.md 'Unknown' section still unfilled. Policy Assistant assertions phrased conditionally throughout.",
+  "held": [
+    {
+      "id": "fable-piano-hack",
+      "note": "Ask HN: 'Fable hacked my piano' (178 pts, Sep 5) — AI agent reverse-engineered a proprietary piano MIDI format. Still one HN source; no practitioner coverage."
+    },
+    {
+      "id": "gpt6-raschka-looped-transformers",
+      "note": "Sebastian Raschka: GPT-6 Astra, looped transformers, and hidden reasoning (Sep 9, HN 240 pts, ~20 min read) — held for Sunday weekly slot."
+    }
+  ],
+  "id": "2026-09-11-daily",
+  "items": [
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 0,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-11-daily",
+      "headline": "Managed Agents now auto-evaluates each tool call individually",
+      "id": "managed-agents-auto-evaluation",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-10",
+          "name": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "date": "2026-09-10",
+          "name": "Claude Platform docs",
+          "url": "https://platform.claude.com/docs/en/managed-agents/permission-policies#let-the-server-evaluate-each-call-with-auto"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "agents",
+      "why_it_matters": "Managed Agents permission policies now include `auto`: instead of blanket rules (always run / always block a given tool type), the server evaluates each `agent.tool_use` and `agent.mcp_tool_use` call and decides to run, deny, or pause for human approval on a per-call basis. The evaluation decision surfaces in the event's `evaluation` field alongside `evaluated_permission`, so you can audit why each call was handled the way it was. Previously, granular per-call oversight meant either manual approval routing or complex static policy trees; `auto` makes the server the dynamic per-call gatekeeper. If Policy Assistant uses Managed Agents for protocol execution, this is the upgrade path from static permission policies to dynamic per-call evaluation — closer to the Sentinel pattern Meta built for Muse, but inside the Claude Platform."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 0,
+      "convergence": 8,
+      "diagram": null,
+      "first_seen": "2026-09-11-daily",
+      "headline": "DeepSeek V4.1 Flash: 552B MoE, native vision, 60% cheaper cached reads",
+      "id": "deepseek-v4-1-flash",
+      "mastery": "unseen",
+      "quiz_worthy": false,
+      "sources": [
+        {
+          "date": "2026-09-10",
+          "name": "DeepSeek (X announcement)",
+          "url": "https://twitter.com/deepseek_ai/status/2097930608790167907"
+        },
+        {
+          "date": "2026-09-10",
+          "name": "CellCog",
+          "url": "https://cellcog.ai/blog/deepseek-v4-1-flash-release-date/"
+        },
+        {
+          "date": "2026-09-10",
+          "name": "Intelligent Living",
+          "url": "https://www.intelligentliving.co/deepseek-v41-flash-pricing-release/"
+        }
+      ],
+      "tag": "shift",
+      "tier": 1,
+      "topic": "models",
+      "why_it_matters": "DeepSeek released V4.1 Flash on September 10 — a 552B-parameter mixture-of-experts model (8B active on input, 16B on output) with native vision, 1M token context, and a new Causal Encoder-Decoder architecture that cuts the KV cache to ~890 bytes per token (roughly one-quarter of V4-Flash). Pricing: cached input at $0.003/MTok (60% lower than V4-Flash), uncached at $0.15/MTok, output at $0.60/MTok. V4 Pro is being discontinued. The cached-read price is the headline: for cache-heavy agentic loops, V4.1 Flash is now competitive with Fable 5.1's $0.25/MTok cache reads on a cost-per-task basis, while being multimodal. If you track model economics and cost per agentic task, this is the new reference point for what a Flash-tier open-weight model costs at scale."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 0,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-11-daily",
+      "headline": "Fable 5.1 thinking blocks persist across turns — and bind to your prefix",
+      "id": "thinking-blocks-preserved",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-01",
+          "name": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "date": "2026-09-01",
+          "name": "Claude Platform docs — Preserved thinking",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/thinking#preserved-thinking"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "Since the September 1 launch, Claude Fable 5.1 preserves thinking blocks in conversation history so the model can build on its own previous reasoning in later turns. Two constraints matter for production: (1) thinking blocks replay only to Fable 5.1 or newer — earlier models silently receive them empty; (2) on accounts created August 31 or later, if anything before a thinking block changes between turns (system prompt, tools, earlier messages), replaying that block returns a 400 error. The `thinking-binding-controls-2026-08-01` beta header gives you control: `prefix_mismatch_behavior` chooses between rejecting or silently dropping mismatched blocks, and `input_transformations` in the response reports what was dropped. If Policy Assistant runs multi-turn sessions that inject per-turn context into the system prompt or swap tool specs mid-conversation, this binding behavior is the new constraint to test against — it can silently fail unless you opt in to the beta header."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 1,
+      "convergence": 8,
+      "diagram": null,
+      "first_seen": "2026-09-10-daily",
+      "headline": "Meta Muse: dedicated VM + Sentinel gatekeeper between agent and internet",
+      "id": "meta-muse-sentinel-architecture",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-08",
+          "name": "Meta (about.fb.com)",
+          "url": "https://about.fb.com/news/2026/09/introducing-muse-personal-ai-agent/"
+        },
+        {
+          "date": "2026-09-08",
+          "name": "Axios",
+          "url": "https://www.axios.com/2026/09/08/meta-debuts-personal-ai-agent"
+        },
+        {
+          "date": "2026-09-08",
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/09/08/meta-debuts-its-muse-ai-agent-will-consumers-trust-it/"
+        }
+      ],
+      "tag": "shift",
+      "tier": 2,
+      "topic": "agents",
+      "why_it_matters": "Meta launched Muse, a personal AI agent where each user gets an isolated VM (\"Muse Secure VM\") and a separate gatekeeper model (\"Sentinel\") that must approve every outbound network request before it leaves the environment — nothing reaches the internet without Sentinel's sign-off. The containment is architectural: one model acts, a second model controls egress. This is the first production consumer agent to publish its security architecture at this level of specificity, and the Sentinel pattern is the concrete engineering answer to how you actually sandbox an agent with real-world tool access. Agent safety and sandboxing as an engineering discipline — not a policy statement — is listed as an interest in PROFILE.md; this is the reference design."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 1,
+      "convergence": 5,
+      "diagram": null,
+      "first_seen": "2026-09-10-daily",
+      "headline": "Fable 5.1 cache reads dropped 75% — now $0.25/MTok",
+      "id": "fable-5-1-cache-reads-75pct",
+      "mastery": "unseen",
+      "quiz_worthy": false,
+      "sources": [
+        {
+          "date": "2026-09-01",
+          "name": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        },
+        {
+          "date": "2026-09-01",
+          "name": "Claude Platform pricing",
+          "url": "https://platform.claude.com/docs/en/about-claude/pricing"
+        },
+        {
+          "date": "2026-09-01",
+          "name": "VentureBeat",
+          "url": "https://venturebeat.com/technology/anthropics-claude-fable-5-1-and-mythos-5-1-arrive-with-a-75-cost-reduction-for-fable-cache-reads"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "Cache reads on Claude Fable 5.1 cost $0.25/MTok (0.025× base input price), compared to $1/MTok (0.1×) on Fable 5 and all other models. For a heavily cached agentic loop with a large system prompt or tool spec, this cuts the cache-read cost by three-quarters automatically once you are on Fable 5.1. The cost improvement alone strengthens the Fable 5.1 migration case — though the breaking change on `tool_choice: any`/`tool` (those now return 400; switch to `auto` or the strict tool-use pattern) needs a check before migrating, if Policy Assistant forces tool selection via `tool_choice`."
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "carry_count": 1,
+      "convergence": 1,
+      "diagram": null,
+      "first_seen": "2026-09-10-daily",
+      "headline": "`clear_at` lets per-turn reminders render once and cost nothing after",
+      "id": "turn-scoped-system-messages",
+      "mastery": "unseen",
+      "quiz_worthy": true,
+      "sources": [
+        {
+          "date": "2026-09-01",
+          "name": "Claude Platform docs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages"
+        }
+      ],
+      "tag": "technique",
+      "tier": 1,
+      "topic": "tooling",
+      "why_it_matters": "`clear_at: \"next_user_message\"` on a mid-conversation system message makes it render once (after a tool result, for example), then silently drop to zero tokens on every subsequent request — while staying in the array byte-for-byte so the prompt cache prefix stays intact. The pattern it solves: per-turn reminders like \"verify your previous step\" or \"request independent reads in one turn\" that would otherwise pile up in message history and inflate costs over a long agentic loop. The constraint worth knowing: the cleared message must be re-sent byte-for-byte unchanged on every subsequent call; editing or removing it breaks the cache and any bound thinking blocks. If Policy Assistant has per-turn instruction patterns in its protocol loops, this is the clean fix."
+    }
+  ],
+  "quiz": null,
+  "shipped": [
+    {
+      "action": {
+        "kind": "none"
+      },
+      "line": "**Cognition SWE-2** (Sep 10) — matches Fable 5.1 on FrontierCode 1.1 at 64% lower cost; built on post-trained Kimi K3 (2.8T params). Available on Devin Desktop/CLI/Web.",
+      "sources": [
+        {
+          "name": "Cognition",
+          "url": "https://cognition.com/blog/swe-2"
+        },
+        {
+          "name": "HN · 215 pts",
+          "url": "https://news.ycombinator.com/item?id=49645443"
+        }
+      ]
+    },
+    {
+      "action": {
+        "kind": "none"
+      },
+      "line": "**`ant beta:sessions connect`** (Sep 10, ant CLI) — attach your terminal to a live Managed Agents session; follow it, send messages, approve/deny pending tool calls. Pass `--web` for the Claude Console session viewer.",
+      "sources": [
+        {
+          "name": "Claude Platform release notes",
+          "url": "https://platform.claude.com/docs/en/release-notes/overview"
+        }
+      ]
+    }
+  ],
+  "task": null,
+  "type": "daily"
+}
