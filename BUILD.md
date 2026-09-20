@@ -6,7 +6,7 @@ Steps are separately reviewable on purpose. Finishing two in one session is wors
 
 ---
 
-## [ ] 1 — Schema and import
+## [x] 1 — Schema and import
 
 Supabase schema per PRD §5. Import the nine digests in `fixtures/digests/` into `digests`, seeding `item_state` rows. Render one imported edition as a static page — ugly is fine, it exists to prove the data round-trips.
 
@@ -14,7 +14,7 @@ Supabase schema per PRD §5. Import the nine digests in `fixtures/digests/` into
 
 **Stop after:** the import result and one rendered edition. No app shell, no pipeline.
 
-**Notes:**
+**Notes:** Done, reviewed (commit 59d61e8). All nine fixtures imported verbatim; two fail validation and were reported, not coerced: 2026-09-15 is pre-v1.1 (no top-level `id`, no `tier` on its 11 items, one 15-word headline) and 2026-09-17 carries that headline plus a 9-item carried list (v2 cap is 4). `npm run validate` reprints the full report. RLS decision: enabled with no policies, service-connection-only — recorded in README. `item_state` started fresh, 28 rows. Edition number is computed (rank by date), not stored.
 
 ---
 
@@ -26,7 +26,7 @@ No interactivity — no thumbs, no Keep/Remove, no quiz. Links and navigation on
 
 **Stop after:** it's deployed and she's read it on her phone.
 
-**Notes:**
+**Notes:** Code done and verified locally (all four routes, no console errors, `next build` clean). Archive is read-only per this step — rows link to `/d/<edition>#<item>`, no swipe. Weekly quiz shows answers via a disclosure, nothing writes. Deploy is packaged as `./scripts/provision.sh` (Supabase project → migration → fixture import → Vercel env + prod deploy, idempotent) because the session's permission mode blocked `supabase projects create` / `vercel` — she runs it once. Heads-up recorded: no auth until step 5, so the vercel.app URL is public; PRD §13.1 defers that decision on purpose. Box stays unticked until it's deployed and read on her phone.
 
 ---
 

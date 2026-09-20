@@ -80,7 +80,7 @@ function ActionRow({ action }: { action: Action }) {
 
 function ItemBlock({ item }: { item: Item }) {
   return (
-    <article className="item">
+    <article className="item" id={item.id}>
       <div className="item-tags">
         <span className={`tag-chip tag-${item.tag}`}>{item.tag}</span>
         <span className="item-topic">{item.topic}</span>
@@ -292,11 +292,13 @@ export function Edition({
       )}
 
       <footer className="page-footer">
-        <p className="note">
+        <p className="note nav-links">
           {prev && <a href={`/d/${prev.id}`}>‹ {prev.date.slice(5)}</a>}
-        </p>
-        <p className="note">
           {next && <a href={`/d/${next.id}`}>{next.date.slice(5)} ›</a>}
+        </p>
+        <p className="note nav-links">
+          {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
+          <a href="/archive">Archive</a>
         </p>
       </footer>
     </div>

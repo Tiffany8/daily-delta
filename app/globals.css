@@ -542,6 +542,91 @@ details.quiz-answer > summary {
   color: var(--muted);
 }
 
+/* --- archive --- */
+.back-link {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+h1.page-title {
+  margin: 14px 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.archive-list {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.week-label {
+  margin: 22px 0 8px;
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.archive-list section:first-child .week-label {
+  margin-top: 0;
+}
+.archive-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  color: inherit;
+}
+.archive-row .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.archive-row .headline {
+  flex-grow: 1;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--body);
+}
+.archive-row .row-date {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.archive-row.kept {
+  padding-left: 10px;
+  padding-right: 12px;
+  margin-left: -12px;
+  margin-right: -12px;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-subtle);
+}
+.archive-row.kept .headline { color: var(--ink); }
+.archive-row.kept .row-date { color: var(--accent-dark); }
+.archive-foot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.expiry-note {
+  margin: 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--body);
+}
+
 /* --- footer --- */
 .page-footer {
   margin-top: auto;
@@ -558,6 +643,11 @@ details.quiz-answer > summary {
   font-size: 10px;
   line-height: 1.5;
   color: var(--muted);
+}
+.page-footer .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .page-footer a {
   font-family: var(--font-mono), monospace;

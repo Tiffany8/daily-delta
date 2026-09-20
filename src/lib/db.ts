@@ -11,5 +11,11 @@ declare global {
   var __dd_pool: Pool | undefined;
 }
 
+// Supabase's pooler requires TLS but its chain isn't in Node's CA store;
+// sslmode=require in the URL means "encrypt, don't verify" here, matching libpq.
+const ssl = /sslmode=require/.test(connectionString)
+  ? { rejectUnauthorized: false }
+  : undefined;
+
 export const pool: Pool =
-  globalThis.__dd_pool ?? (globalThis.__dd_pool = new Pool({ connectionString }));
+  globalThis.__dd_pool ?? (globalThis.__dd_pool = new Pool({ connectionString, ssl }));

@@ -3,11 +3,14 @@
 Personal AI/engineering digest. The spec is [PRD.md](PRD.md); this README records
 what the build has done so far and the decisions the PRD left open.
 
-## Status: build order step 1 (PRD §10)
+## Status: build order step 2 (PRD §10)
 
-Done: schema, fixture import with validation report, editions rendering.
+Done: schema, fixture import with validation report, all four public routes.
+Deploy: `./scripts/provision.sh` creates the Supabase project, applies the
+migration, imports the fixtures, and deploys to Vercel — idempotent, run it
+again if it stops partway.
 Not built (deliberately): pipeline, Inngest, PWA, service worker, push,
-interaction (Done/thumbs/Keep), archive and kept routes.
+interaction (Done/thumbs/Keep/Remove/quiz grading), `/kept`, `/admin`.
 
 ## Running it
 
@@ -28,7 +31,10 @@ paste the file into the SQL editor once).
 ## Routes so far
 
 - `/` — today's daily, or the most recent one
-- `/d/[id]` — any edition, with prev/next
+- `/weekly` — the latest weekly (quiz renders read-only until steps 5/7)
+- `/d/[id]` — any edition, with prev/next; items carry `id` anchors
+- `/archive` — unexpired, unremoved items, newest first, grouped by week;
+  read-only until step 5 (no Keep/Remove swipe yet)
 
 ## Decisions (PRD §13)
 

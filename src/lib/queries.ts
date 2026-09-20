@@ -22,6 +22,47 @@ export async function getLatestDaily(): Promise<EditionRow | null> {
   return rows[0] ?? null;
 }
 
+export async function getLatestWeekly(): Promise<EditionRow | null> {
+  const { rows } = await pool.query(
+    `with n as (${NUMBERED}) select * from n where kind = 'weekly' order by date desc limit 1`
+  );
+  return rows[0] ?? null;
+}
+
+export interface ArchiveRow {
+  item_id: string;
+  headline: string;
+  tag: string;
+  edition_id: string;
+  date: string; // the edition's date — the row's metadata (§8.1)
+  kept: boolean;
+}
+
+// Every item that hasn't expired or been removed, newest first (PRD §9.1).
+// The item's rendered fields come out of its first_seen edition's JSON —
+// item_state carries state, never a copy of the content.
+export async function getArchiveItems(): Promise<ArchiveRow[]> {
+  const { rows } = await pool.query(`
+    select s.item_id,
+           it.item->>'headline' as headline,
+           it.item->>'tag'      as tag,
+           d.id                 as edition_id,
+           d.date::text         as date,
+           s.kept
+    from item_state s
+    join digests d on d.id = s.first_seen
+    cross join lateral (
+      select i as item from jsonb_array_elements(d.data->'items') i
+      where i->>'id' = s.item_id
+      limit 1
+    ) it
+    where not s.removed
+      and (s.kept or s.expires_on is null or s.expires_on >= current_date)
+    order by d.date desc, s.item_id
+  `);
+  return rows;
+}
+
 export async function getEdition(id: string): Promise<EditionRow | null> {
   const { rows } = await pool.query(`with n as (${NUMBERED}) select * from n where id = $1`, [id]);
   return rows[0] ?? null;
