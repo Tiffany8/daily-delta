@@ -69,13 +69,13 @@ Tier numbers are pipeline plumbing. They must never appear in rendered text.
 
 - **`headline`** — under 12 words, plain. No "unveils", "game-changing", "supercharge". Above 14 words the validator hard-fails the digest.
 
-- **`why_it_matters`** — 2–3 sentences, in this order:
-  1. **Significance.** What larger shift this is part of, or what it reveals. She should understand why it's a big deal, not merely that it happened. This sentence is the product; a blurb that only restates the news has failed.
-  2. **What it touches for her** — drawn from `PROFILE.md` only.
+- **`why_it_matters`** — 2–3 sentences. First, always: **significance** — what larger shift this is part of, or what it reveals. She should understand why it's a big deal, not merely that it happened. This sentence is the product; a blurb that only restates the news has failed. Then, **only when there's a real connection**: what it touches for her, drawn from `PROFILE.md` only. The personal hook is optional — an item that qualifies on currency needs no personal tie-in, and forcing one produces the same hook every time. A significance sentence that stands alone is a complete `why_it_matters`. When there is a hook, rotate across the contexts in `PROFILE.md`; don't default to one.
+
+- **At most one item per digest may name Policy Assistant.** It's the most concrete work fact in `PROFILE.md`, so the pull toward it is structural — the counterweight has to be structural too, same logic as the vendor cap. The validator enforces this.
 
 - **Never assert a fact about her code that isn't in `PROFILE.md`.** Use "if you…" or name the general practice. A wrong guess about her work costs more trust than a vague statement. If `PROFILE.md`'s Unknown section is still unfilled, say so once in `footer_note`, never per item.
 
-- **`primer`** (optional) — when an item assumes a concept she may not have (CoT monitoring, prompt-caching mechanics, speculative decoding), add 3–4 short paragraphs: what it is, why it worked, what's changing, what the debate is. Weekly unless the daily item is unreadable without it.
+- **`primer` — a required judgment, not an optional field.** For every item, first answer: *does this assume a concept she may not have?* (CoT monitoring, prompt-caching mechanics, speculative decoding.) If yes, include the primer: 3–4 short paragraphs — what it is, why it worked, what's changing, what the debate is. Record the yes/no for each item in `run_log`, so a skipped primer is a visible decision, not an omission. Daily primers render collapsed — one tap away — so a primer never costs the 60-second read; don't skip one to protect it.
 
 - **`action`** — exactly one of `none` / `change` / `read`. Default to `none`. Use `change` only with concrete steps doable in one sitting. Use `read` only when the original carries something the highlights can't, and say what in `why_read_anyway`.
 
@@ -85,7 +85,7 @@ Tier numbers are pipeline plumbing. They must never appear in rendered text.
 
 - **Every `sources[]` entry needs a real URL that appeared in the fetched text**, with its publish date. Inventing a plausible-looking URL is the worst failure available to you — the validator checks, but do not rely on it.
 
-- **No diagrams in the daily.** `diagram: null`.
+- **Daily diagrams: at most one, only where it replaces prose.** A single item may carry `diagram: { "alt", "caption", "svg" }` when the drawing would let `why_it_matters` be a sentence shorter. A diagram that adds reading time doesn't qualify; most days have none. Same SVG constraints as the weekly diagram. The top-level `diagram` stays `null` in a daily.
 
 ---
 
@@ -102,10 +102,21 @@ Pick whichever is more honest; a forced `week` diagram is worse than a clean `co
 
 **Five quiz questions** from `quiz_worthy` items across the week. Concepts, not trivia. Mix `mc` and `short`. Every one carries an `explanation` that says *why*. Weight toward items at `acted` but not `verified`.
 
+MC questions return the right answer and the distractors **separately** — you never choose the option order; the pipeline places the correct answer:
+
+```jsonc
+{ "item": "...", "type": "mc", "prompt": "...",
+  "correct": "the right answer",
+  "distractors": ["plausible", "plausible", "plausible"],
+  "explanation": "why the right one is right, and why the tempting wrong one isn't" }
+```
+
+Distractors should be about as long and as specific as the correct answer — a correct option that's visibly the longest gives the question away.
+
 **One task**, 20–40 minutes, concrete, finishable in one sitting, leaving behind a file, script or measurement. `verifies[]` lists the item ids it covers.
 
 ---
 
 ## `run_log`
 
-One line, for the `runs` table and the footer. Record: candidate counts by tier and by source class (lab / practitioner / video / Tier 2 / landscape), which items shipped, what was held and why, which item was the unsignalled exploration pick, and any source that failed to fetch with its status code. This line is how filter drift becomes visible — write it for someone auditing the pass, not for her.
+One line, for the `runs` table and the footer. Record: candidate counts by tier and by source class (lab / practitioner / video / Tier 2 / landscape), which items shipped, what was held and why, which item was the unsignalled exploration pick, the primer judgment for each item (yes/no), and any source that failed to fetch with its status code. This line is how filter drift becomes visible — write it for someone auditing the pass, not for her.

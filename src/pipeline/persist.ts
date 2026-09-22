@@ -50,6 +50,15 @@ export async function persistDigest(opts: {
   }
 }
 
+/** Patch 2: primer/diagram rate for the run notes — after two weeks this says
+ *  whether they appear at a sensible rate or the model is still skipping them.
+ *  New items only, so the number reads as "what this run's model produced". */
+export function contentCounts(digest: Digest): string {
+  const fresh = digest.items.filter((i) => (i.carry_count ?? 0) === 0);
+  const diagrams = fresh.filter((i) => i.diagram).length + (digest.diagram ? 1 : 0);
+  return `primers: ${fresh.filter((i) => i.primer).length}, diagrams: ${diagrams}`;
+}
+
 export async function closeRun(opts: {
   runId: string;
   status: "ok" | "failed" | "quiet";

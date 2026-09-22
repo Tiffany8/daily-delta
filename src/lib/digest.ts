@@ -43,6 +43,14 @@ export interface Media {
   channel: string;
 }
 
+/** Patch 2: a daily may attach one diagram to the item whose prose it
+ *  replaces. No mode — mode belongs to the weekly's synthesis diagram. */
+export interface ItemDiagram {
+  alt: string;
+  caption: string;
+  svg: string;
+}
+
 export interface Item {
   id: string;
   tag: Tag;
@@ -55,7 +63,7 @@ export interface Item {
   media?: Media | null;
   sources: Source[];
   action: Action;
-  diagram: null; // always null in daily
+  diagram: ItemDiagram | null; // weekly: always null; daily: at most one item carries one (§4.1)
   quiz_worthy: boolean;
   first_seen: string;
   carry_count: number;

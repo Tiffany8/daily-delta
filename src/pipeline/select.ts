@@ -7,6 +7,7 @@ import { pool } from "../lib/db";
 import { validateDigest } from "../lib/validate";
 import type { Digest, DigestKind } from "../lib/digest";
 import { callModel, parseJson, SELECT_MODEL } from "./model";
+import { quizShapeErrors, placeMcAnswers } from "./quiz";
 import { SOURCES } from "./sources";
 import type { SourceResult } from "./extract";
 
@@ -154,7 +155,7 @@ const SCHEMA_SPEC = `## Exact output schema (v1.1 — every field name and shape
   "media": null,                    // or { "kind": "video", "url": "...", "thumb": "", "minutes": 12, "channel": "..." }
   "sources": [ { "name": "Source name", "url": "https://…", "date": "YYYY-MM-DD" } ],
   "action": { "kind": "none" },
-  "diagram": null,
+  "diagram": null,                  // or, daily only: { "alt": "…", "caption": "…", "svg": "<svg viewBox=…>…</svg>" } on at most ONE item
   "quiz_worthy": false,
   "first_seen": "<digest id>", "carry_count": 0, "mastery": "unseen"
 }
@@ -222,7 +223,11 @@ Mechanical requirements (the validator enforces these):
       ? `\n- These item ids are already carrying forward today; do not re-select their stories as new items: ${opts.carriedIds.join(", ")}`
       : ""
   }
-- On every item: "first_seen": "${digestId}", "carry_count": 0, "mastery": "unseen", "diagram": null.
+- On every item: "first_seen": "${digestId}", "carry_count": 0, "mastery": "unseen".${
+    opts.kind === "daily"
+      ? `\n- "diagram": null on every item — except at most ONE item may carry { "alt", "caption", "svg" }, only where the drawing lets why_it_matters be a sentence shorter (inline SVG, viewBox width ≤ 380, currentColor only, no external fonts/images/scripts). Most days: none.`
+      : `\n- "diagram": null on every item — the weekly's synthesis diagram is top-level and written by the second pass.`
+  }
 - Item ids are kebab-case, stable, and must be NEW — never reuse an id from a previous edition. Already used: pick different ids than these if covering a related story: ${
     [...existingIds].slice(0, 200).join(", ") || "(none)"
   }.
@@ -316,11 +321,11 @@ const EXTRAS_SCHEMA = `## Exact output schema — ONE JSON object with exactly t
     "caption": "one or two sentences; a 'week' caption must say the structure is a synthesis",
     "svg": "<svg viewBox=…>…</svg>"
   },
-  "quiz": [ { "item": "<item id from the digest>", "type": "mc|short", "prompt": "…", "options": ["…"] , "answer": 0, "explanation": "…" } ],
+  "quiz": [ { "item": "<item id from the digest>", "type": "mc|short", "prompt": "…", "correct": "the right answer", "distractors": ["plausible", "plausible", "plausible"], "explanation": "why the right one is right, and why the tempting wrong one isn't" } ],
   "task": { "title": "…", "est_minutes": 20, "verifies": ["<item id>"], "steps": ["…"], "keeps": "one line — what she keeps afterwards" }
 }
 
-Exactly 5 quiz questions. "mc" needs "options" (an array) and "answer" (the 0-based index of the correct option); "short" has "options": null and "answer" as the model answer string. The svg is complete and inline — no external references, no scripts.`;
+Exactly 5 quiz questions. "mc" returns "correct" (the right answer, a string) and "distractors" (three wrong ones) — NEVER "options" or an answer index: you do not choose the order, the pipeline shuffles and places the correct answer. Distractors must be about as long and as specific as the correct answer. "short" has "answer" as the model answer string, and no options/correct/distractors. The svg is complete and inline — no external references, no scripts.`;
 
 /** JSON-serializable, so it can live in an Inngest step result. */
 export interface ExtrasContext {
@@ -375,14 +380,18 @@ export async function extrasAttempt(ctx: ExtrasContext, messages: ChatMessage[])
   return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 20_000 });
 }
 
-/** Deterministic: parse + merge + full weekly validation. Safe outside a step. */
+/** Deterministic: parse + place mc answers + merge + full weekly validation.
+ *  Safe outside a step. The model returns correct + distractors (Patch 2 —
+ *  position bias); the stored shape stays options/answer, placed here. */
 export function evaluateExtrasReply(digest: Digest, text: string): Evaluation {
   try {
     const extras = parseJson(text);
+    const shapeErrors = quizShapeErrors(extras.quiz);
+    if (shapeErrors.length) return { digest: null, errors: shapeErrors, warnings: [] };
     const merged: any = {
       ...digest,
       diagram: extras.diagram ?? null,
-      quiz: extras.quiz ?? null,
+      quiz: Array.isArray(extras.quiz) ? placeMcAnswers(extras.quiz, digest.id) : extras.quiz ?? null,
       task: extras.task ?? null,
     };
     const v = validateDigest(merged, "weekly");

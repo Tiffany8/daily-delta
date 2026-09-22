@@ -28,7 +28,7 @@ import {
 } from "../pipeline/select";
 import { computeCarry } from "../pipeline/carry";
 import { enrichThumbnails } from "../pipeline/enrich";
-import { startRun, persistDigest, closeRun, failOpenRuns } from "../pipeline/persist";
+import { startRun, persistDigest, closeRun, failOpenRuns, contentCounts } from "../pipeline/persist";
 import { sourceHealthNote } from "../pipeline/health";
 import { validateDigest } from "../lib/validate";
 import { EXTRACT_MODEL, SELECT_MODEL } from "../pipeline/model";
@@ -199,6 +199,7 @@ function makeDigestFunction(kind: DigestKind) {
           sourcesBad,
           notes: [
             `select attempts: ${selection.attempts}`,
+            contentCounts(digest),
             selection.warnings.length ? `warnings: ${selection.warnings.join(" | ")}` : "",
             digest.run_log ? `run_log: ${digest.run_log}` : "",
           ]

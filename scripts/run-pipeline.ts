@@ -12,7 +12,7 @@ import { selectAndWrite } from "../src/pipeline/select";
 import { computeCarry } from "../src/pipeline/carry";
 import { sourceHealthNote } from "../src/pipeline/health";
 import { enrichThumbnails } from "../src/pipeline/enrich";
-import { startRun, persistDigest, closeRun } from "../src/pipeline/persist";
+import { startRun, persistDigest, closeRun, contentCounts } from "../src/pipeline/persist";
 import { validateDigest } from "../src/lib/validate";
 import { EXTRACT_MODEL, SELECT_MODEL } from "../src/pipeline/model";
 import type { Digest, DigestKind, Item } from "../src/lib/digest";
@@ -92,7 +92,7 @@ async function main() {
       models: { extract: EXTRACT_MODEL, select: SELECT_MODEL },
       sourcesOk,
       sourcesBad,
-      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
+      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
     });
     console.log(`persisted ${digestId} (${digest.items.length} items, ${(digest.shipped ?? []).length} shipped)`);
   }

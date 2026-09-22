@@ -341,6 +341,31 @@ details.primer p {
   color: var(--body);
 }
 
+/* --- daily item diagram (§4.1: at most one, only where it replaces prose) --- */
+.item-diagram {
+  margin: 4px 0 0;
+  padding: 14px 14px 12px;
+  background: var(--subtle);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item-diagram svg {
+  width: 100%;
+  height: auto;
+  color: var(--body);
+}
+.item-diagram .caption {
+  margin: 0;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--body);
+}
+
 /* --- sources --- */
 .sources {
   display: flex;

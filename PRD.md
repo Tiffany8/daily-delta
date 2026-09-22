@@ -69,7 +69,7 @@ These are the product. Everything in §5–§9 is plumbing that exists to delive
 
 - **Maximum 3 items.** Not "usually 3." If there are five good ones, two get held.
 - **Readable in 60 seconds.** Headline + why-it-matters + action label fits one phone screen per item.
-- **No diagrams in the daily.** `diagram: null`.
+- **At most one diagram in the daily, only where it replaces prose** (Patch 2 — was "no diagrams"). It rides on its item (`item.diagram: { alt, caption, svg }`, no `mode`), and the test is: does the drawing let `why_it_matters` be a sentence shorter? A diagram that adds reading time doesn't qualify; most days have none. The top-level `diagram` stays `null` in a daily.
 - **A quiet day is a valid output.** `items: []` rendering as "Quiet day — nothing needs your attention" is correct and valuable. Never manufacture.
 - **Release news goes in `shipped[]`**, a compact strip below the items — not in a slot. Model launches, SDK changes, API deprecations. The exception: when the *idea* behind a release is the most interesting thing that day, it earns a slot.
 
@@ -99,10 +99,11 @@ An item can qualify on currency alone, with nothing to do about it. The full fil
 ### 4.3 Writing
 
 - `headline` — under 12 words. Plain. No "unveils", "game-changing", "supercharge". Hard-fail the digest above 14 words; warn at 12.
-- `why_it_matters` — 2–3 sentences, in this order: **(1) significance** — what larger shift this is part of, or what it reveals; the reader should understand why it's a big deal, not just that it happened. **(2) what it touches for Tiffany** — drawn from `PROFILE.md` only.
+- `why_it_matters` — 2–3 sentences. Always first: **significance** — what larger shift this is part of, or what it reveals; the reader should understand why it's a big deal, not just that it happened. Then, **only when there's a real connection**: what it touches for Tiffany, drawn from `PROFILE.md` only. The personal hook is optional (Patch 2) — a currency item needs no tie-in, and forcing one produces the same hook every time. A significance sentence that stands alone is a complete `why_it_matters`.
+- **At most one item per digest may name Policy Assistant** (Patch 2). It's the most concrete work fact in `PROFILE.md`, so the pull toward it is structural; the counterweight is structural too, same logic as the vendor cap. Enforced by the validator.
 - **Never assert a fact about her code that isn't in PROFILE.md.** Use "if you…" or name the general practice. A wrong assumption about her work costs more trust than a vague statement. This rule came from v1 confidently describing Policy Assistant internals it had invented.
 - **Interesting beats actionable.** An `action: none` item that changes how she sees the field belongs in the digest; a `change` item that's a routine version bump does not.
-- `primer` (optional) — when an item assumes a concept she may not have (CoT monitoring, prompt caching mechanics, speculative decoding), add 3–4 short paragraphs: what it is, why it worked, what's changing, what the debate is. Open by default. Weekly unless the daily item is unreadable without it.
+- `primer` — **a required judgment, not an optional field** (Patch 2). For every item the model first answers: *does this assume a concept she may not have?* (CoT monitoring, prompt caching mechanics, speculative decoding.) If yes, the primer is included: 3–4 short paragraphs — what it is, why it worked, what's changing, what the debate is. The yes/no per item is recorded in `run_log`, so omission is visible. Rendering: collapsed in the daily (a one-line "What's X?" that expands, protecting the 60-second read), open in the weekly.
 - Actions: exactly one of `none` / `change` / `read`. Default to `none`. Use `change` only with concrete steps doable in one sitting. Use `read` only when the original carries something the highlights can't — and say what.
 - `est` (change minutes) and `est_read` (watch/read minutes) are **separate fields**. v1 summed them and told her "33 min if you do the changes" on a day with no changes.
 - `quiz_worthy: true` only for concepts, never for news.
@@ -133,7 +134,7 @@ Sunday, 15–20 minute budget:
   - `concept` — the items don't relate, or one concept mattered more. Draw that concept and name it in `diagram.concept`.
   - Pick whichever is more honest. A forced "week" diagram is worse than a clean "concept" one. Skip entirely only if neither beats a sentence.
   - Constraints: inline SVG, `viewBox` width ≤ 380, `currentColor` only, no external fonts/images/scripts.
-- **Five quiz questions** from `quiz_worthy` items across the week. **Concepts, not trivia.** "Which model shipped Tuesday" is a bad question; "you have a 40k context and three tools — where does the tool spec go and why" is a good one. Mix multiple-choice and short answer. Each carries an `explanation` that says *why*. Weight toward items at `acted` but not `verified`. No score history, no streaks, no gamification.
+- **Five quiz questions** from `quiz_worthy` items across the week. **Concepts, not trivia.** "Which model shipped Tuesday" is a bad question; "you have a 40k context and three tools — where does the tool spec go and why" is a good one. Mix multiple-choice and short answer. Each carries an `explanation` that says *why*. Weight toward items at `acted` but not `verified`. No score history, no streaks, no gamification. **The model never chooses MC option order** (Patch 2 — position bias put every correct answer first): it returns `correct` and `distractors` separately, and the pipeline places the answer with a deterministic seeded shuffle, spreading correct positions across the quiz. Stored shape stays `options`/`answer`. The validator warns when the correct option is the longest in most MC questions — the other tell, which only the prompt's distractor-length rule fixes.
 - **One task**, 20–40 minutes, concrete, finishable in one sitting, that leaves a file, script, or measurement behind. `verifies[]` lists the item ids it covers.
 
 ---
@@ -248,7 +249,7 @@ The JSON stored in `digests.data`. This is the contract between pipeline and rea
   "media":  { "kind": "video", "url", "thumb", "minutes", "channel" },  // optional
   "sources": [ { "name", "url", "date" } ],
   "action": { /* one of the three below */ },
-  "diagram": null,                  // always null in daily
+  "diagram": null,                  // weekly items: always null; daily: { alt, caption, svg } on at most one item (§4.1)
   "quiz_worthy": true,
   "first_seen": "2026-09-18-daily",
   "carry_count": 0,
@@ -278,6 +279,9 @@ A `validateDigest(data, kind)` function runs before anything is written to the d
 - `action.kind` in the three-value set
 - weekly has a diagram, exactly 5 quiz questions, and a task
 - vendor cap not exceeded
+- at most one item per digest names Policy Assistant (§4.3, Patch 2)
+- at most one item diagram in a daily; none in weekly items (§4.1, Patch 2)
+- warn when the correct MC option is the longest in most questions (§4.6, Patch 2)
 
 ---
 

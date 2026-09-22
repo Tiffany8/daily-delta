@@ -2,15 +2,17 @@
 
 The pipeline may only assert things about your work that appear in this file. Anything not here gets phrased conditionally or left out.
 
-**This file works fine as-is. Nothing below the Confirmed section is required.** The "Could be sharper" list is an optimization, not a prerequisite — leave it empty forever and the digest still works, it just says "if you force tool use via `tool_choice`…" where it could have said "you do, so…". Do not block a build step on filling it in, and do not nag about it.
+**This file works fine as-is. Nothing below the Contexts section is required.** The "Could be sharper" list is an optimization, not a prerequisite — leave it empty forever and the digest still works, it just says "if you force tool use via `tool_choice`…" where it could have said "you do, so…". Do not block a build step on filling it in, and do not nag about it.
 
-## Confirmed
+## Contexts — rotate across these; don't default to one
 
-- Senior Software Engineer at Super.com; informal lead on her MAT.
-- Owns Policy Assistant (formerly Watson): a copilot for **human customer-support agents**, built on the Claude API — it orchestrates support protocols/policies for the rep working a case. "Agent" in its context means the support rep, not an AI agent; it is not an AI-agents platform, and AI-agent-infrastructure news is not automatically relevant to it. Backend concept renamed from "workflows" to "protocols".
-- Stack: Python backend, React/MUI frontend. Claude Code and Cowork daily.
-- DotTif Labs: indie products (Prise, ProxyFlow, CareIntel Lite, Sis) and blog.tiffanyphd.dev — a Ghost site called Lab Notebook.
-- Ph.D. in cancer biology; came to software from healthcare/biotech.
+Everything here is confirmed and may be asserted. Routing every personal hook to the first context is the failure mode this structure exists to prevent (Patch 2): a lot of AI news is really news about how engineering *work* changes, and that hook has nothing to do with any codebase.
+
+- **Super.com, platform.** Senior Software Engineer; owns Policy Assistant (formerly Watson): a copilot for **human customer-support agents**, built on the Claude API — it orchestrates support protocols/policies for the rep working a case. "Agent" in its context means the support rep, not an AI agent; it is not an AI-agents platform, and AI-agent-infrastructure news is not automatically relevant to it. Backend concept renamed from "workflows" to "protocols". Stack: Python backend, React/MUI frontend. Claude Code and Cowork daily.
+- **Super.com, team.** Informal lead of her MAT. How a team adopts a practice, reviews AI-written code, or changes its process is as relevant as the practice itself.
+- **DotTif Labs.** Indie products — Prise, ProxyFlow, CareIntel Lite, Sis. Small, solo, shipped. Cost per request and time-to-ship matter more here than platform concerns.
+- **Writing.** Lab Notebook (blog.tiffanyphd.dev, a Ghost site): reflective essays on engineering culture, invisible work, and how practice changes. Debates are raw material.
+- **Background.** Ph.D. in cancer biology; came to software from healthcare/biotech. Evals, experimental design and measurement land differently for someone who ran a lab.
 
 ## How to write when something isn't here
 

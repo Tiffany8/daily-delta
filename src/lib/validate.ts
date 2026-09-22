@@ -144,8 +144,16 @@ export function validateDigest(
         err(`${label}: action "read" has no highlights`);
     }
 
-    if (it?.diagram !== null && it?.diagram !== undefined)
-      err(`${label}: item diagram must be null (§4.1)`);
+    if (it?.diagram !== null && it?.diagram !== undefined) {
+      if (kind === "weekly") {
+        err(`${label}: item diagram must be null in a weekly — the synthesis diagram is top-level (§4.6)`);
+      } else {
+        const d = it.diagram;
+        if (typeof d?.alt !== "string" || !d.alt) err(`${label}: item diagram has no alt text`);
+        if (typeof d?.caption !== "string" || !d.caption) err(`${label}: item diagram has no caption`);
+        if (typeof d?.svg !== "string" || !d.svg.includes("<svg")) err(`${label}: item diagram has no inline svg`);
+      }
+    }
     if (typeof it?.quiz_worthy !== "boolean") warn(`${label}: missing "quiz_worthy"`);
     if (typeof it?.first_seen !== "string" || !it.first_seen) err(`${label}: missing "first_seen"`);
     if (typeof it?.carry_count !== "number") err(`${label}: missing "carry_count"`);
@@ -178,6 +186,27 @@ export function validateDigest(
   }
   for (const [vendor, ids] of byVendor) {
     if (ids.length > 2) err(`vendor cap: ${ids.length} new slots sourced only from ${vendor} (${ids.join(", ")}) — max 2 (§4.4)`);
+  }
+
+  // --- Policy Assistant cap (§4.3, Patch 2): the pull toward the one concrete
+  // work fact is structural, so the counterweight is too. New items only —
+  // carried items were written under an earlier edition's check, and the model
+  // can't rewrite them in a retry.
+  const paItems = newItems
+    .filter((it: any) => /policy\s+assistant/i.test(JSON.stringify(it ?? "")))
+    .map((it: any) => it?.id ?? "?");
+  if (paItems.length > 1)
+    err(`${paItems.length} new items name Policy Assistant (${paItems.join(", ")}) — at most one per digest (§4.3)`);
+
+  // --- daily diagram cap (§4.1, Patch 2): at most one, only where it replaces prose ---
+  if (kind === "daily") {
+    const withDiagram = newItems.filter((it: any) => it?.diagram != null).map((it: any) => it?.id ?? "?");
+    if (withDiagram.length > 1)
+      err(`${withDiagram.length} new items carry a diagram (${withDiagram.join(", ")}) — at most one per daily, only where it replaces prose (§4.1)`);
+    else {
+      const total = data.items.filter((it: any) => it?.diagram != null).length;
+      if (total > 1) warn(`${total} diagrams in this daily counting carried items — the cap is one (§4.1)`);
+    }
   }
 
   // --- shipped / held ---
@@ -232,6 +261,20 @@ export function validateDigest(
       }
     });
 
+    // The other reliable tell of a model-written quiz (Patch 2): shuffling
+    // fixes position bias, only the prompt fixes length bias — so warn.
+    const mcValid = (Array.isArray(data.quiz) ? data.quiz : []).filter(
+      (q: any) =>
+        q?.type === "mc" && Array.isArray(q.options) && typeof q.answer === "number" && q.options[q.answer] != null
+    );
+    const correctLongest = mcValid.filter((q: any) =>
+      q.options.every((o: any, j: number) => j === q.answer || String(o).length < String(q.options[q.answer]).length)
+    );
+    if (mcValid.length >= 2 && correctLongest.length > mcValid.length / 2)
+      warn(
+        `the correct option is the longest in ${correctLongest.length}/${mcValid.length} MC questions — distractors should be about as long and as specific as the correct answer (§4.6)`
+      );
+
     const t = data.task;
     if (!t) err(`weekly has no task`);
     else {
@@ -242,8 +285,8 @@ export function validateDigest(
       if (typeof t.keeps !== "string" || !t.keeps) warn(`task: missing "keeps"`);
     }
   } else {
-    // daily: no diagram, and quiz/task stay null (§4.1)
-    if (data.diagram != null) err(`daily has a diagram — must be null (§4.1)`);
+    // daily: quiz/task stay null; a daily diagram rides on its item (§4.1)
+    if (data.diagram != null) err(`daily top-level diagram must be null — a daily diagram belongs on its item (§4.1)`);
     if (data.quiz != null) err(`daily has a quiz — weekly only`);
     if (data.task != null) err(`daily has a task — weekly only`);
   }

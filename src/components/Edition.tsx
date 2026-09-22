@@ -79,7 +79,7 @@ function ActionRow({ action }: { action: Action }) {
   );
 }
 
-function ItemBlock({ item }: { item: Item }) {
+function ItemBlock({ item, weekly }: { item: Item; weekly: boolean }) {
   return (
     <article className="item" id={item.id}>
       <div className="item-tags">
@@ -88,6 +88,12 @@ function ItemBlock({ item }: { item: Item }) {
       </div>
       <h2>{item.headline}</h2>
       <p className="why">{inline(item.why_it_matters)}</p>
+      {item.diagram && (
+        <figure className="item-diagram">
+          <div role="img" aria-label={item.diagram.alt} dangerouslySetInnerHTML={{ __html: item.diagram.svg }} />
+          <figcaption className="caption">{inline(item.diagram.caption)}</figcaption>
+        </figure>
+      )}
       {item.media && (
         <a className="media-card" href={item.media.url}>
           {/* thumb is a data URI stored in the digest JSON */}
@@ -99,9 +105,11 @@ function ItemBlock({ item }: { item: Item }) {
           </span>
         </a>
       )}
+      {/* daily primers collapse to one tap away, protecting the 60-second read;
+          weekly primers stay open (Patch 2) */}
       {item.primer && (
-        <details className="primer" open>
-          <summary>Primer — {item.primer.term}</summary>
+        <details className="primer" open={weekly}>
+          <summary>{weekly ? `Primer — ${item.primer.term}` : `What’s ${item.primer.term}?`}</summary>
           {item.primer.text.map((p, i) => (
             <p key={i}>{inline(p)}</p>
           ))}
@@ -244,7 +252,7 @@ export function Edition({
       {!isWeekly && fresh.length === 0 && <QuietDay />}
       <main>
         {(isWeekly ? items : fresh).map((it) => (
-          <ItemBlock key={it.id} item={it} />
+          <ItemBlock key={it.id} item={it} weekly={isWeekly} />
         ))}
       </main>
 
