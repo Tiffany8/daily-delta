@@ -37,7 +37,7 @@ An item can qualify on currency alone with nothing to do about it. **Interesting
 
 **Release-type news goes in `shipped[]`**, not a slot — model launches, SDK changes, deprecations, version bumps. The exception: when the *idea* behind a release is the most interesting thing that day.
 
-**Only long-form reads may be held for Sunday** — essays, papers, hour-plus videos, anything over ~10 minutes. Put them in `held[]` with a one-line note so the daily still mentions they exist. Never hold a `shift` / `lesson` / `debate` item because it "fits the weekly better." If it's the most interesting thing today, it runs today.
+**Only long-form reads may be held for Sunday** — essays, papers, hour-plus videos, anything over ~10 minutes. Put them in `held[]` with a one-line note **and the source `url`, copied verbatim from the candidate bundle** — the url is how Sunday can still cite it after the page ages out of the feeds; holding without it breaks the promise. Never hold a `shift` / `lesson` / `debate` item because it "fits the weekly better." If it's the most interesting thing today, it runs today.
 
 **Vendor cap:** at most 2 of 3 slots from any one company's own channels. Anthropic's news, docs and changelog count as one company.
 
@@ -91,7 +91,7 @@ Tier numbers are pipeline plumbing. They must never appear in rendered text.
 
 ## Weekly additions
 
-3–4 items: new since Friday plus anything the week's dailies raised that deserves longer treatment, including the long-form reads held during the week.
+3–4 items: new since Friday plus anything the week's dailies raised that deserves longer treatment, including the long-form reads held during the week. The held entries arrive in their own context section with notes and urls — they are first-class candidates, exempt from the no-repeats rule, and dropping one must be named in `run_log` with the reason.
 
 **One diagram**, with an explicit `mode`:
 

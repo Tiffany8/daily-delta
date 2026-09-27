@@ -224,7 +224,7 @@ The JSON stored in `digests.data`. This is the contract between pipeline and rea
   "date": "2026-09-18",
   "items": [ /* Item */ ],          // max 3 new (daily) / 3–4 (weekly), plus carried
   "shipped": [ { "id", "line", "action", "sources" } ],
-  "held":    [ { "id", "note" } ],
+  "held":    [ { "id", "note", "url" } ],   // url added at step 4: without it, held was write-only — Sunday couldn't ground a citation for an item whose page had aged out of its fetch window
   "footer_note": "string | null",
   "run_log": "string | null",
 

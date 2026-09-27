@@ -227,6 +227,9 @@ export function validateDigest(
     data.held.forEach((h: any, i: number) => {
       if (typeof h?.id !== "string" || !h.id) err(`held[${i}]: missing "id"`);
       if (typeof h?.note !== "string" || !h.note) err(`held[${i}]: missing "note"`);
+      // url is how Sunday can actually include it; older editions predate it
+      if (h?.url != null && !isHttpUrl(h.url)) err(`held[${i}]: "url" is not an http(s) URL`);
+      else if (h?.url == null) warn(`held[${i}]: no "url" — the weekly can only cite it if it resurfaces in Sunday's fetch`);
     });
 
   // --- weekly requirements: a diagram, exactly 5 quiz questions, a task ---

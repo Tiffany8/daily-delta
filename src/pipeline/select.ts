@@ -117,6 +117,7 @@ function groundingErrors(digest: any, corpus: Set<string>): string[] {
   }
   for (const [i, s] of (digest.shipped ?? []).entries())
     for (const [j, src] of (s?.sources ?? []).entries()) check(src?.url, `shipped[${i}].sources[${j}]`);
+  for (const [i, h] of (digest.held ?? []).entries()) check(h?.url, `held[${i}].url`);
   return errors;
 }
 
@@ -136,7 +137,7 @@ const SCHEMA_SPEC = `## Exact output schema (v1.1 — every field name and shape
   "id": "<date>-<kind>", "type": "daily|weekly", "date": "YYYY-MM-DD",
   "items": [ /* Item, see below */ ],
   "shipped": [ { "id": "kebab-id", "line": "one compact sentence", "action": null, "sources": [ { "name", "url", "date" } ] } ],
-  "held":    [ { "id": "kebab-id", "note": "one line — what it is and why it can wait for Sunday" } ],
+  "held":    [ { "id": "kebab-id", "note": "one line — what it is and why it can wait for Sunday", "url": "https://… (the source url, so Sunday can actually include it)" } ],
   "footer_note": null,
   "run_log": "one audit line",
   "diagram": null, "quiz": null, "task": null   // null in THIS reply for both kinds — the weekly's diagram/quiz/task are written by a second pass
@@ -178,22 +179,53 @@ export interface SelectContext {
   existingIds: string[];
 }
 
+// The week's held[] entries, for the weekly's context. Held was write-only
+// until 2026-09-27: dailies deferred long-form to Sunday, but the weekly saw
+// only bare ids inside the "don't repeat" list and grounding rejected their
+// URLs (long-form ages out of Sunday's fetch window). Sunday now receives
+// them as explicit candidates, and their recorded urls join the corpus.
+async function heldThisWeek(date: string): Promise<{ from: string; entries: any[] }[]> {
+  const { rows } = await pool.query(
+    `select id, data->'held' as held from digests
+     where date >= $1::date - 7 and date < $1::date
+       and jsonb_array_length(coalesce(data->'held', '[]'::jsonb)) > 0
+     order by date`,
+    [date]
+  );
+  return rows.map((r: any) => ({ from: r.id, entries: r.held ?? [] }));
+}
+
 export async function buildSelectContext(opts: {
   kind: DigestKind;
   date: string; // YYYY-MM-DD, America/New_York
   results: SourceResult[];
   carriedIds: string[];
 }): Promise<SelectContext> {
-  const [docs, recent, thumbsJson, existingIds] = await Promise.all([
+  const [docs, recent, thumbsJson, existingIds, held] = await Promise.all([
     loadDocs(),
     recentDigests(),
     thumbs(),
     usedItemIds(),
+    opts.kind === "weekly" ? heldThisWeek(opts.date) : Promise.resolve([]),
   ]);
   const bundle = candidateBundle(opts.results);
   const corpus = urlsIn(
     opts.results.map((r) => (r.rawText ?? "") + JSON.stringify(r.candidates)).join("\n")
   );
+  const heldLines: string[] = [];
+  for (const h of held) {
+    for (const e of h.entries) {
+      if (typeof e?.url === "string" && e.url) corpus.add(normalizeUrl(e.url));
+      heldLines.push(
+        `- held in ${h.from}: ${e?.id ?? "?"} — ${e?.note ?? ""}${
+          e?.url ? ` — url: ${e.url}` : " — (no url recorded; cite it only if it appears in today's bundle)"
+        }`
+      );
+    }
+  }
+  const heldSection = heldLines.length
+    ? `\n## Held for this Sunday — first-class candidates, not repeats\n\nThe week's dailies deferred these to today; that promise is the only reason holding is allowed. Include each as an item unless something in today's bundle genuinely beats it, and name every one you drop in run_log with the reason. Cite the recorded url; for the source date use the real publish date if today's bundle shows it, otherwise the date of the edition it was held in.\n\n${heldLines.join("\n")}\n`
+    : "";
   const digestId = `${opts.date}-${opts.kind}`;
 
   const system = `${docs.prompt}
@@ -239,7 +271,8 @@ Mechanical requirements (the validator enforces these):
       : `\n- "diagram": null, "quiz": null, "task": null — a second pass writes the weekly extras from your selection; return null for all three even where the prompt describes them.`
   }
 
-## The last 8 editions (do not repeat these stories)
+${heldSection}
+## The last 8 editions (do not repeat these stories — held-for-Sunday entries above are the one exception)
 
 ${recent}
 
