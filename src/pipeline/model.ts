@@ -20,13 +20,30 @@ export async function callModel(opts: {
   system: string;
   messages: { role: "user" | "assistant"; content: string }[];
   maxOutputTokens: number;
+  /** Client-side deadline. Without one, a hung upstream connection sits until
+   *  Vercel kills the invocation at 800s and Inngest's retry re-hangs the same
+   *  way — the 2026-09-27 weekly died exactly like that (a first-pass call
+   *  that normally takes ~2min consumed 800s twice). Aborting turns a hang
+   *  into a fast, retriable step error on a fresh connection. */
+  timeoutMs?: number;
 }): Promise<ModelCall> {
-  const res = await generateText({
-    model: opts.model,
-    system: opts.system,
-    messages: opts.messages,
-    maxOutputTokens: opts.maxOutputTokens,
-  });
+  const timeoutMs = opts.timeoutMs ?? 300_000;
+  let res: Awaited<ReturnType<typeof generateText>>;
+  try {
+    res = await generateText({
+      model: opts.model,
+      system: opts.system,
+      messages: opts.messages,
+      maxOutputTokens: opts.maxOutputTokens,
+      abortSignal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e: any) {
+    if (e?.name === "AbortError" || e?.name === "TimeoutError")
+      throw new Error(
+        `model call exceeded the ${Math.round(timeoutMs / 1000)}s client deadline (upstream likely hung — retry gets a fresh connection)`
+      );
+    throw e;
+  }
   if (!res.text.trim()) {
     // An empty reply poisons the retry conversation (the API rejects empty
     // content blocks) — fail the call instead, with the reason visible.
