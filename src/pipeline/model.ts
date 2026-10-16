@@ -5,12 +5,15 @@
 
 import { streamText } from "ai";
 
-export const EXTRACT_MODEL = process.env.EXTRACT_MODEL ?? "anthropic/claude-haiku-4.5";
-export const SELECT_MODEL = process.env.SELECT_MODEL ?? "anthropic/claude-sonnet-5";
+// Chosen 2026-10-16 from side-by-side dry runs on the same day's sources:
+// Sonnet 5 took ~5min of silent thinking per select; Opus 5.5 at high effort
+// finished the whole run in ~2min at about the same cost, with tighter
+// sourcing. Haiku 5.5 is a tenth of Haiku 4.5's price (see the extract cap).
+export const EXTRACT_MODEL = process.env.EXTRACT_MODEL ?? "anthropic/claude-haiku-5.5";
+export const SELECT_MODEL = process.env.SELECT_MODEL ?? "anthropic/claude-opus-5.5";
 /** Optional thinking depth for the select stage (low | medium | high | xhigh | max).
- *  Unset = the model's default — which is NOT "high" everywhere: Opus 5.5
- *  defaults to medium, so pin it when switching models. */
-export const SELECT_EFFORT = process.env.SELECT_EFFORT || undefined;
+ *  Default "high": Opus 5.5's own default is medium, and she wants it deep. */
+export const SELECT_EFFORT = process.env.SELECT_EFFORT || "high";
 
 export interface ModelCall {
   text: string;
