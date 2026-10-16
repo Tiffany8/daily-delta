@@ -453,6 +453,11 @@ details.primer p {
   font-size: 10px;
   color: var(--muted);
 }
+.carried-item > summary { list-style: none; cursor: pointer; }
+.carried-item > summary::-webkit-details-marker { display: none; }
+.carried-item[open] > summary .headline { color: var(--ink); }
+.carried-item > .item { border-bottom: none; padding-bottom: 6px; }
+.carried-item > .item h2 { display: none; } /* the summary row already shows it */
 
 /* --- quiet day --- */
 .quiet {

@@ -286,12 +286,18 @@ export function Edition({
       {!isWeekly && carried.length > 0 && (
         <section className="carried">
           <span className="section-label">Still open · {carried.length}</span>
+          {/* each row opens in place to the full item — the digest carries the
+              whole item, and a title alone can't be read or followed (design/
+              today-light.html draws these as links) */}
           {carried.map((it) => (
-            <span key={it.id} className="carried-row">
-              <span className={`dot dot-${it.tag}`} />
-              <span className="headline">{it.headline}</span>
-              <span className="carry-n">×{it.carry_count}</span>
-            </span>
+            <details key={it.id} className="carried-item">
+              <summary className="carried-row">
+                <span className={`dot dot-${it.tag}`} />
+                <span className="headline">{it.headline}</span>
+                <span className="carry-n">×{it.carry_count}</span>
+              </summary>
+              <ItemBlock item={it} weekly={false} />
+            </details>
           ))}
         </section>
       )}
