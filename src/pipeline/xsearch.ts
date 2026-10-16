@@ -43,6 +43,28 @@ function collectText(payload: any, out: string[], urls: Set<string>): void {
   }
 }
 
+// A post's ID is a Twitter snowflake: the top bits are milliseconds since
+// the Twitter epoch, so the publish date is computed, not reported. Until
+// 2026-10-16 the reply carried no per-post date, and the select stage —
+// correctly, per the sourcing rule — declined every X post in every run.
+const TWITTER_EPOCH_MS = 1288834974657n;
+export function snowflakeDate(id: string): string | null {
+  try {
+    const ms = Number((BigInt(id) >> 22n) + TWITTER_EPOCH_MS);
+    return ms > Date.UTC(2010, 10) && ms < Date.now() + 86_400_000 ? new Date(ms).toISOString().slice(0, 10) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Stamp every post URL with its computed date: "… /status/123 (posted 2026-10-15)". */
+export function datePosts(text: string): string {
+  return text.replace(/(https?:\/\/(?:x|twitter)\.com\/\w+\/status\/(\d+))/g, (url, _u, id) => {
+    const d = snowflakeDate(id);
+    return d ? `${url} (posted ${d})` : url;
+  });
+}
+
 export async function xSearch(): Promise<XSearchResult> {
   const key = process.env.XAI_API_KEY;
   if (!key) return { status: "skipped", text: "" };
@@ -102,7 +124,7 @@ export async function xSearch(): Promise<XSearchResult> {
       .join("\n")
       .trim();
     if (!text) return { status: 0, text: "", error: "empty response payload" };
-    return { status: 200, text: text.slice(0, 48_000) };
+    return { status: 200, text: datePosts(text).slice(0, 48_000) };
   } catch (e) {
     return { status: 0, text: "", error: String(e).slice(0, 200) };
   }

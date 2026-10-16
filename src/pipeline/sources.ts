@@ -77,8 +77,8 @@ export const SOURCES: SourceDef[] = [
 
   // ---- Tier 2 — aggregators and discussion ----
   { id: "hn-front", name: "HN front page", url: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30", kind: "hn", tier: 2, class: "aggregator", structured: true },
-  { id: "hn-show", name: "Show HN", url: "https://hn.algolia.com/api/v1/search?tags=show_hn&numericFilters=points%3E60&hitsPerPage=20", kind: "hn", tier: 2, class: "aggregator", structured: true },
-  { id: "hn-ask", name: "Ask HN", url: "https://hn.algolia.com/api/v1/search?tags=ask_hn&numericFilters=points%3E40&hitsPerPage=15", kind: "hn", tier: 2, class: "aggregator", structured: true },
+  { id: "hn-show", name: "Show HN", url: "https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=points%3E40,created_at_i%3E{since}&hitsPerPage=50", kind: "hn", tier: 2, class: "aggregator", structured: true },
+  { id: "hn-ask", name: "Ask HN", url: "https://hn.algolia.com/api/v1/search_by_date?tags=ask_hn&numericFilters=points%3E20,created_at_i%3E{since}&hitsPerPage=50", kind: "hn", tier: 2, class: "aggregator", structured: true },
   { id: "lobsters", name: "Lobsters (AI tag)", url: "https://lobste.rs/t/ai.rss", kind: "rss", tier: 2, class: "aggregator" },
   { id: "localllama", name: "r/LocalLLaMA weekly top", url: "https://www.reddit.com/r/LocalLLaMA/top/.rss?t=week", kind: "rss", tier: 2, class: "aggregator" },
   { id: "lesswrong", name: "LessWrong curated", url: "https://www.lesswrong.com/feed.xml?view=curated-rss", kind: "rss", tier: 2, class: "aggregator" },

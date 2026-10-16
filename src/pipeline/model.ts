@@ -7,6 +7,10 @@ import { streamText } from "ai";
 
 export const EXTRACT_MODEL = process.env.EXTRACT_MODEL ?? "anthropic/claude-haiku-4.5";
 export const SELECT_MODEL = process.env.SELECT_MODEL ?? "anthropic/claude-sonnet-5";
+/** Optional thinking depth for the select stage (low | medium | high | xhigh | max).
+ *  Unset = the model's default — which is NOT "high" everywhere: Opus 5.5
+ *  defaults to medium, so pin it when switching models. */
+export const SELECT_EFFORT = process.env.SELECT_EFFORT || undefined;
 
 export interface ModelCall {
   text: string;
@@ -67,7 +71,12 @@ export async function callModel(opts: {
       messages: opts.messages,
       maxOutputTokens: opts.maxOutputTokens,
       providerOptions: opts.streamThinking
-        ? { anthropic: { thinking: { type: "adaptive", display: "summarized" } } }
+        ? {
+            anthropic: {
+              thinking: { type: "adaptive", display: "summarized" },
+              ...(SELECT_EFFORT ? { effort: SELECT_EFFORT } : {}),
+            },
+          }
         : undefined,
       abortSignal: ctl.signal,
       onError: () => {}, // surfaced below via the error part, not logged twice

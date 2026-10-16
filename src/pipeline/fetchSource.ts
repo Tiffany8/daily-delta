@@ -113,6 +113,7 @@ function feedToText(xml: string): string {
 function hnToText(body: string): string {
   const hits: any[] = JSON.parse(body).hits ?? [];
   return hits
+    .sort((a, b) => (b.points ?? 0) - (a.points ?? 0))
     .map(
       (h) =>
         `${String(h.points ?? 0).padStart(4)} pts | ${String(h.num_comments ?? 0).padStart(4)} c | ${
@@ -245,7 +246,11 @@ export async function fetchSource(src: SourceDef): Promise<FetchResult> {
     return { id: src.id, status: r.status, text: r.text, error: r.error };
   }
   try {
-    const { status, body } = await get(src.url);
+    // {since}: a unix time 3 days back. Show/Ask HN used Algolia's `search`,
+    // which ranks by all-time relevance — every run got 2012's top posts.
+    // `search_by_date` plus this window returns this week's instead.
+    const url = src.url.replace("{since}", String(Math.floor(Date.now() / 1000) - 3 * 86_400));
+    const { status, body } = await get(url);
     if (status !== 200) return { id: src.id, status, text: "" };
     let text: string;
     switch (src.kind) {
