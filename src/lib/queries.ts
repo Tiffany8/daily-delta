@@ -82,3 +82,34 @@ export async function getAdjacent(
   );
   return { prev: prevRows[0] ?? null, next: nextRows[0] ?? null };
 }
+
+export interface KeptRow {
+  item_id: string;
+  headline: string;
+  tag: string;
+  edition_id: string;
+  date: string;
+  kept_note: string | null;
+}
+
+// The Kept shelf (PRD §8.1): kept items, most recently kept first.
+export async function getKeptItems(): Promise<KeptRow[]> {
+  const { rows } = await pool.query(`
+    select s.item_id,
+           it.item->>'headline' as headline,
+           it.item->>'tag'      as tag,
+           d.id                 as edition_id,
+           d.date::text         as date,
+           s.kept_note
+    from item_state s
+    join digests d on d.id = s.first_seen
+    cross join lateral (
+      select i as item from jsonb_array_elements(d.data->'items') i
+      where i->>'id' = s.item_id
+      limit 1
+    ) it
+    where s.kept and not s.removed
+    order by s.kept_at desc nulls last, d.date desc
+  `);
+  return rows;
+}

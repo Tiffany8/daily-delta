@@ -765,3 +765,170 @@ button.theme-toggle {
 }
 :root[data-theme="dark"] .theme-toggle .sun { display: inline; }
 :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+
+/* --- item controls: Done, thumb, reason chips (§8.0a, §9.4) --- */
+.item-controls { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.control-row { display: flex; align-items: center; gap: 8px; }
+.done-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--card);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--body);
+  cursor: pointer;
+}
+.done-btn.on { border-color: var(--accent-line); color: var(--accent); background: var(--accent-soft); }
+.thumb-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+}
+.thumb-btn svg path { fill: none; }
+.thumb-btn.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.thumb-btn.on svg path { fill: var(--bg); }
+.what-landed {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.reason-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.reason-chip {
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: var(--card);
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  color: var(--body);
+  cursor: pointer;
+}
+.reason-chip.on {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* --- archive swipe (§8.1) --- */
+.swipe { position: relative; overflow: hidden; touch-action: pan-y; }
+.swipe > .archive-row { position: relative; transition: transform 0.18s ease; }
+.swipe > .archive-row:not(.kept) { background: var(--bg); }
+/* the kept row's bleed moves to the wrapper, which clips its children */
+.swipe:has(> .archive-row.kept) { margin: 0 -12px; }
+.swipe > .archive-row.kept { margin: 0; }
+.swipe-actions {
+  position: absolute;
+  inset: 0 0 1px auto;
+  width: 152px;
+  display: flex;
+}
+.swipe-actions button {
+  flex: 1;
+  border: none;
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.swipe-keep { background: var(--accent); color: var(--bg); }
+.swipe-remove { background: var(--subtle); color: var(--body); }
+.meta-line a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-line); }
+
+/* --- kept shelf --- */
+.kept-lede {
+  margin: 8px 0 0;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--body);
+}
+.kept-card {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.kept-head { display: flex; align-items: center; gap: 9px; }
+.kept-date {
+  flex-grow: 1;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+.unkeep {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kept-headline {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.28;
+  color: var(--ink);
+  text-decoration: none;
+}
+.kept-note, .kept-note-text {
+  margin: 0;
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.kept-note {
+  width: 100%;
+  padding: 6px 0;
+  border: none;
+  border-bottom: 1px dashed var(--rule);
+  background: transparent;
+}
+.kept-note:focus { outline: none; border-bottom-color: var(--accent-line); color: var(--body); }
+
+/* --- sign in --- */
+.login-form { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; max-width: 22rem; }
+.login-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--body); }
+.login-form input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 16px; /* ≥16px stops iOS zooming the field */
+}
+.login-form button {
+  min-height: 44px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.login-wrong { margin: 0; font-size: 13px; color: var(--accent); }

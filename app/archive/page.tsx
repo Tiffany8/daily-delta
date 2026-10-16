@@ -1,11 +1,13 @@
-import { getArchiveItems, type ArchiveRow } from "@/lib/queries";
+import { getArchiveItems, type ArchiveRow as ArchiveItem } from "@/lib/queries";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ArchiveRow } from "@/components/ArchiveRow";
+import { isSignedIn } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 // Every unexpired, unremoved item, newest first, grouped loosely by week
-// (PRD §8.1 — the archive's unit is the item, not the edition). Read-only in
-// step 2: rows link to the edition; Keep/Remove arrive with state sync.
+// (PRD §8.1 — the archive's unit is the item, not the edition). Rows link to
+// the item in its edition; signed in, a swipe reveals Keep / Remove.
 
 const DAY_FMT = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const WEEK_FMT = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
@@ -26,11 +28,10 @@ function weekLabel(monday: string, thisMonday: string): string {
 }
 
 export default async function ArchivePage() {
-  const items = await getArchiveItems();
-  const kept = items.filter((it) => it.kept).length;
+  const [items, editable] = await Promise.all([getArchiveItems(), isSignedIn()]);
 
   const thisMonday = mondayOf(new Date().toISOString().slice(0, 10));
-  const weeks: { label: string; rows: ArchiveRow[] }[] = [];
+  const weeks: { label: string; rows: ArchiveItem[] }[] = [];
   for (const row of items) {
     const label = weekLabel(mondayOf(row.date), thisMonday);
     const last = weeks[weeks.length - 1];
@@ -44,9 +45,9 @@ export default async function ArchivePage() {
         ‹&nbsp; Today
       </a>
       <h1 className="page-title">Archive</h1>
+      {/* no kept count here — the Kept screen is the only place one appears (§8.1) */}
       <p className="meta-line">
-        {items.length} item{items.length === 1 ? "" : "s"}
-        {kept > 0 && ` · ${kept} kept`}
+        {items.length} item{items.length === 1 ? "" : "s"} · <a href="/kept">Kept</a>
       </p>
 
       <div className="archive-list">
@@ -54,15 +55,16 @@ export default async function ArchivePage() {
           <section key={week.label}>
             <p className="week-label">{week.label}</p>
             {week.rows.map((row) => (
-              <a
+              <ArchiveRow
                 key={row.item_id}
-                className={`archive-row${row.kept ? " kept" : ""}`}
+                id={row.item_id}
                 href={`/d/${row.edition_id}#${row.item_id}`}
-              >
-                <span className={`dot dot-${row.tag}`} />
-                <span className="headline">{row.headline}</span>
-                <span className="row-date">{DAY_FMT.format(new Date(`${row.date}T00:00:00Z`))}</span>
-              </a>
+                tag={row.tag}
+                headline={row.headline}
+                date={DAY_FMT.format(new Date(`${row.date}T00:00:00Z`))}
+                kept={row.kept}
+                editable={editable}
+              />
             ))}
           </section>
         ))}
@@ -75,7 +77,10 @@ export default async function ArchivePage() {
       </div>
 
       <footer className="archive-foot">
-        <p className="expiry-note">Anything you don&rsquo;t keep clears itself after 60 days.</p>
+        <p className="expiry-note">
+          Anything you don&rsquo;t keep clears itself after 60 days.
+          {editable && " Swipe a row to keep or remove."}
+        </p>
         <ThemeToggle />
       </footer>
     </div>

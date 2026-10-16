@@ -16,6 +16,7 @@ export interface Selection {
   attempts: number;
   costUsd: number;
   warnings: string[];
+  thumbsNote?: string; // §8.0b — whether thumbs were given or withheld this run
 }
 
 async function loadDocs(): Promise<Record<string, string>> {
@@ -177,6 +178,21 @@ export interface SelectContext {
   initialUser: string;
   corpusUrls: string[]; // normalized URLs present in the fetched material
   existingIds: string[];
+  thumbsNote: string; // for runs.notes — was this an exploration run (§8.0b)?
+}
+
+// The exploration floor (PRD §8.0b) is structural, not a model instruction:
+// every other daily run gets no thumbs at all, so every pick that day is
+// unsignalled — at least one item every two runs, guaranteed by code. Parity
+// counts the daily editions already published, so a failed or skipped day
+// doesn't break the alternation. Weeklies always see thumbs.
+async function isExplorationRun(kind: DigestKind, date: string): Promise<boolean> {
+  if (kind !== "daily") return false;
+  const { rows } = await pool.query(
+    `select count(*)::int as n from digests where kind = 'daily' and date < $1::date`,
+    [date]
+  );
+  return rows[0].n % 2 === 1;
 }
 
 // The week's held[] entries, for the weekly's context. Held was write-only
@@ -201,13 +217,19 @@ export async function buildSelectContext(opts: {
   results: SourceResult[];
   carriedIds: string[];
 }): Promise<SelectContext> {
-  const [docs, recent, thumbsJson, existingIds, held] = await Promise.all([
+  const [docs, recent, thumbsJson, existingIds, held, exploring] = await Promise.all([
     loadDocs(),
     recentDigests(),
     thumbs(),
     usedItemIds(),
     opts.kind === "weekly" ? heldThisWeek(opts.date) : Promise.resolve([]),
+    isExplorationRun(opts.kind, opts.date),
   ]);
+  const thumbsSection = exploring
+    ? "Withheld this run — this is an exploration run (§8.0b). Choose every item on the two axes alone; there is no thumb signal to rank by. In run_log, say this was an exploration run."
+    : thumbsJson;
+  const thumbCount = thumbsJson === "(none yet)" ? 0 : (JSON.parse(thumbsJson) as unknown[]).length;
+  const thumbsNote = exploring ? "thumbs: withheld (exploration run)" : `thumbs: ${thumbCount} given`;
   const bundle = candidateBundle(opts.results);
   const corpus = urlsIn(
     opts.results.map((r) => (r.rawText ?? "") + JSON.stringify(r.candidates)).join("\n")
@@ -278,7 +300,7 @@ ${recent}
 
 ## Thumbs (ranking signal only — never exclusionary)
 
-${thumbsJson}
+${thumbsSection}
 
 ## Candidate bundle
 
@@ -291,6 +313,7 @@ ${bundle}`;
     initialUser: userMsg,
     corpusUrls: [...corpus],
     existingIds: [...existingIds],
+    thumbsNote,
   };
 }
 
@@ -459,7 +482,8 @@ export async function selectAndWrite(opts: {
     const call = await selectAttempt(ctx, messages);
     costUsd += call.costUsd;
     const ev = evaluateReply(ctx, call.text);
-    if (ev.digest) selection = { digest: ev.digest, attempts: attempt, costUsd, warnings: ev.warnings };
+    if (ev.digest)
+      selection = { digest: ev.digest, attempts: attempt, costUsd, warnings: ev.warnings, thumbsNote: ctx.thumbsNote };
     else {
       lastErrors = ev.errors;
       messages.push({ role: "assistant", content: call.text });
@@ -482,6 +506,7 @@ export async function selectAndWrite(opts: {
         attempts: selection.attempts + attempt,
         costUsd,
         warnings: [...selection.warnings, ...ev.warnings],
+        thumbsNote: ctx.thumbsNote,
       };
     lastErrors = ev.errors;
     exMessages.push({ role: "assistant", content: call.text });

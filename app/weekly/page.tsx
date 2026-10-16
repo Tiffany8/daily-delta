@@ -1,4 +1,5 @@
 import { Edition } from "@/components/Edition";
+import { statesForEdition } from "@/lib/state";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getLatestWeekly, getAdjacent } from "@/lib/queries";
 
@@ -26,6 +27,9 @@ export default async function WeeklyPage() {
       </div>
     );
   }
-  const { prev, next } = await getAdjacent(row.date, row.id);
-  return <Edition digest={row.data} number={row.number} prev={prev} next={next} />;
+  const [{ prev, next }, states] = await Promise.all([
+    getAdjacent(row.date, row.id),
+    statesForEdition((row.data.items ?? []).map((it) => it.id)),
+  ]);
+  return <Edition digest={row.data} number={row.number} prev={prev} next={next} states={states} />;
 }

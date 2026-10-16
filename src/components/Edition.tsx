@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { Digest, Item, Action } from "@/lib/digest";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ItemControls, SeenMarker } from "@/components/ItemControls";
+import type { ItemState } from "@/lib/state";
 
 // One renderer with variants per section (PRD §13.4) — v1's single function
 // with branches got unwieldy, so each piece is its own small component, but
@@ -79,7 +81,7 @@ function ActionRow({ action }: { action: Action }) {
   );
 }
 
-function ItemBlock({ item, weekly }: { item: Item; weekly: boolean }) {
+function ItemBlock({ item, weekly, state }: { item: Item; weekly: boolean; state?: ItemState }) {
   return (
     <article className="item" id={item.id}>
       <div className="item-tags">
@@ -123,6 +125,8 @@ function ItemBlock({ item, weekly }: { item: Item; weekly: boolean }) {
           </a>
         ))}
       </div>
+      {/* signed in only — state is passed exactly when there is someone to write it */}
+      {state && <ItemControls id={item.id} initial={state} />}
     </article>
   );
 }
@@ -206,11 +210,14 @@ export function Edition({
   number,
   prev,
   next,
+  states,
 }: {
   digest: Digest;
   number: number | null;
   prev: { id: string; date: string } | null;
   next: { id: string; date: string } | null;
+  /** item_state by item id — present only when signed in */
+  states?: Record<string, ItemState>;
 }) {
   const items = digest.items ?? [];
   const fresh = items.filter((it) => (it.carry_count ?? 0) === 0);
@@ -252,7 +259,7 @@ export function Edition({
       {!isWeekly && fresh.length === 0 && <QuietDay />}
       <main>
         {(isWeekly ? items : fresh).map((it) => (
-          <ItemBlock key={it.id} item={it} weekly={isWeekly} />
+          <ItemBlock key={it.id} item={it} weekly={isWeekly} state={states?.[it.id]} />
         ))}
       </main>
 
@@ -296,7 +303,7 @@ export function Edition({
                 <span className="headline">{it.headline}</span>
                 <span className="carry-n">×{it.carry_count}</span>
               </summary>
-              <ItemBlock item={it} weekly={false} />
+              <ItemBlock item={it} weekly={false} state={states?.[it.id]} />
             </details>
           ))}
         </section>
@@ -317,9 +324,13 @@ export function Edition({
         <p className="note nav-links">
           {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
           <a href="/archive">Archive</a>
+          {!states && <a href="/login">Sign in</a>}
           <ThemeToggle />
         </p>
       </footer>
+      {states && (
+        <SeenMarker ids={items.filter((it) => states[it.id]?.mastery === "unseen").map((it) => it.id)} />
+      )}
     </div>
   );
 }

@@ -200,6 +200,7 @@ function makeDigestFunction(kind: DigestKind) {
           notes: [
             `select attempts: ${selection.attempts}`,
             contentCounts(digest),
+            ctx.thumbsNote,
             selection.warnings.length ? `warnings: ${selection.warnings.join(" | ")}` : "",
             digest.run_log ? `run_log: ${digest.run_log}` : "",
           ]

@@ -92,7 +92,7 @@ async function main() {
       models: { extract: EXTRACT_MODEL, select: SELECT_MODEL },
       sourcesOk,
       sourcesBad,
-      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
+      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}\n${selection.thumbsNote ?? ""}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
     });
     console.log(`persisted ${digestId} (${digest.items.length} items, ${(digest.shipped ?? []).length} shipped)`);
   }

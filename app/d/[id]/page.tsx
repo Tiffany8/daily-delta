@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { Edition } from "@/components/Edition";
+import { statesForEdition } from "@/lib/state";
 import { getEdition, getAdjacent } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,9 @@ export default async function EditionPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const row = await getEdition(id);
   if (!row) notFound();
-  const { prev, next } = await getAdjacent(row.date, row.id);
-  return <Edition digest={row.data} number={row.number} prev={prev} next={next} />;
+  const [{ prev, next }, states] = await Promise.all([
+    getAdjacent(row.date, row.id),
+    statesForEdition((row.data.items ?? []).map((it) => it.id)),
+  ]);
+  return <Edition digest={row.data} number={row.number} prev={prev} next={next} states={states} />;
 }

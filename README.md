@@ -13,8 +13,19 @@ Supabase project `vhidtzwftcrvsbbbmfho`, us-east-1)
 writable through PostgREST or the anon key; every query goes through server
 code (Next.js server components, Inngest functions, the scripts) holding the
 pooled Postgres connection in `DATABASE_URL`. Single reader, no tenancy model,
-one credential to protect. Auth for the reader itself is deferred to build
-step 5 (PRD §13.1 defers it on purpose).
+one credential to protect.
+
+## Reader auth (PRD §13.1 — decided at step 5)
+
+**One passphrase in `DELTA_PASSPHRASE` (≥ 8 chars), exchanged at `/login` for
+a signed httpOnly cookie** (HMAC of a fixed label keyed by the passphrase, 400
+days). Not a Supabase magic link: on iOS the installed PWA has its own cookie
+jar, separate from Safari, and an emailed link opens in Safari — so a magic
+link could never sign in the home-screen app. Sign in once inside the
+installed app and once in any browser you use. Changing the passphrase signs
+every device out. Reading stays public; only state writes (`POST /api/state`:
+thumbs, Done, Keep, Remove, seen, kept note) require the cookie, and they
+only ever update existing `item_state` rows — the pipeline creates them.
 
 Connection detail: the app uses the **transaction pooler**
 (`aws-0-us-east-1.pooler.supabase.com:6543`, user `postgres.<ref>`) because the
