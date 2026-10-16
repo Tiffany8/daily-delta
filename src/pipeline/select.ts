@@ -201,14 +201,36 @@ async function isExplorationRun(kind: DigestKind, date: string): Promise<boolean
 // URLs (long-form ages out of Sunday's fetch window). Sunday now receives
 // them as explicit candidates, and their recorded urls join the corpus.
 async function heldThisWeek(date: string): Promise<{ from: string; entries: any[] }[]> {
+  // Window: back to the last weekly that actually published (its own held[]
+  // is "held for next week"), never less than 7 days, never more than 35.
+  // A fixed 7 days lost seven held items on 2026-10-16 because the 10/04 and
+  // 10/11 weeklies failed and their week's held entries aged out unread.
+  // An entry whose id has since been published as an item is dropped, and
+  // the same id held twice keeps only its latest entry.
   const { rows } = await pool.query(
-    `select id, data->'held' as held from digests
-     where date >= $1::date - 7 and date < $1::date
+    `with since as (
+       select least(
+                $1::date - 7,
+                coalesce((select max(date) from digests where kind = 'weekly' and date < $1::date), $1::date - 7)
+              ) as d
+     )
+     select id, data->'held' as held from digests, since
+     where date >= greatest(since.d, $1::date - 35) and date < $1::date
        and jsonb_array_length(coalesce(data->'held', '[]'::jsonb)) > 0
      order by date`,
     [date]
   );
-  return rows.map((r: any) => ({ from: r.id, entries: r.held ?? [] }));
+  const published = await usedItemIds();
+  const latest = new Map<string, string>(); // held id -> edition it was last held in
+  for (const r of rows) for (const e of r.held ?? []) if (e?.id) latest.set(e.id, r.id);
+  return rows
+    .map((r: any) => ({
+      from: r.id,
+      entries: (r.held ?? []).filter(
+        (e: any) => !e?.id || (!published.has(e.id) && latest.get(e.id) === r.id)
+      ),
+    }))
+    .filter((r) => r.entries.length);
 }
 
 export async function buildSelectContext(opts: {
