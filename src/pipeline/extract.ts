@@ -68,7 +68,10 @@ export async function fetchAndExtract(src: SourceDef): Promise<SourceResult> {
         model: EXTRACT_MODEL,
         system: EXTRACT_SYSTEM,
         messages: [{ role: "user", content: `SOURCE: ${src.name} (${src.url})\n\n${fetched.text}` }],
-        maxOutputTokens: 3000,
+        // 8000, not 3000: Haiku 5.5 thinks by default and thinking counts
+        // against this cap — measured 1.3k–2.8k tokens on one Willison feed,
+        // and the runs that crossed 3000 cut the JSON off mid-array.
+        maxOutputTokens: 8000,
       });
       const parsed = parseJson<Candidate[]>(call.text);
       const candidates = (Array.isArray(parsed) ? parsed : [])
