@@ -301,7 +301,7 @@ export type ChatMessage = { role: "user" | "assistant"; content: string };
  *  timeout window — three attempts in one invocation is how run #1 hit 504. */
 export async function selectAttempt(ctx: SelectContext, messages: ChatMessage[]) {
   // 32k leaves room for a reasoning pass before the JSON — 16k proved tight.
-  return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 32_000, timeoutMs: 600_000 });
+  return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 32_000, timeoutMs: 720_000, streamThinking: true }); // 80s under the 800s ceiling; stalls are caught by idleMs
 }
 
 export interface Evaluation {
@@ -410,7 +410,7 @@ ${JSON.stringify(compact, null, 1)}`;
 
 /** One extras model call — its own durable step in the Inngest function. */
 export async function extrasAttempt(ctx: ExtrasContext, messages: ChatMessage[]) {
-  return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 20_000, timeoutMs: 600_000 });
+  return callModel({ model: SELECT_MODEL, system: ctx.system, messages, maxOutputTokens: 20_000, timeoutMs: 720_000, streamThinking: true }); // 80s under the 800s ceiling; stalls are caught by idleMs
 }
 
 /** Deterministic: parse + place mc answers + merge + full weekly validation.
