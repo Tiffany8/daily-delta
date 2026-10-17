@@ -5,6 +5,7 @@ import { getDocs, getReliability, getRuns, repoDoc, saveDoc } from "@/lib/admin"
 import { canCommit, commitDraft, discardDraft, getDrafts, recentPreviews, saveDraft, startPreview } from "@/lib/drafts";
 import { inngest } from "@/inngest/client";
 import { PreviewButtons, RunButton } from "@/components/AdminControls";
+import { HowItWorks } from "@/components/HowItWorks";
 
 export const dynamic = "force-dynamic";
 
@@ -101,6 +102,7 @@ const TABS = [
   { id: "health", label: "Health" },
   { id: "runs", label: "Runs" },
   { id: "instructions", label: "Instructions" },
+  { id: "how", label: "How it works" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -271,6 +273,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         })}
       </section>
       )}
+
+      {tab === "how" && <HowItWorks />}
     </div>
   );
 }
