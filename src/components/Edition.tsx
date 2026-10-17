@@ -395,21 +395,24 @@ export function Edition({
         </aside>
       </div>
 
+      {/* Phones: two deliberate rows — day-to-day nav + theme, then the site
+          links — instead of one row that wrapped mid-way (her review). Nudge
+          moved to Admin: set up once, not needed on every page. */}
       {!preview && <footer className="page-footer">
-        <p className="note nav-links">
+        <p className="note nav-links day-nav">
           {prev && <a href={`/d/${prev.id}`}>‹ {prev.date.slice(5)}</a>}
           {next && <a href={`/d/${next.id}`}>{next.date.slice(5)} ›</a>}
         </p>
-        <p className="note nav-links">
+        <p className="note nav-links site-nav">
           {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
           <a href="/archive">Archive</a>
           <a href="/skills">Skills</a>
           <a href="/how">How it works</a>
-          {!states && <a href="/login">Sign in</a>}
-          <a href="/welcome">Nudge</a>
-          {states && <a href="/admin">Admin</a>}
-          <ThemeToggle />
+          {states ? <a href="/admin">Admin</a> : <a href="/login">Sign in</a>}
         </p>
+        <span className="footer-theme">
+          <ThemeToggle />
+        </span>
       </footer>}
       {states && (
         <SeenMarker ids={items.filter((it) => states[it.id]?.mastery === "unseen").map((it) => it.id)} />

@@ -149,6 +149,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             </div>
           ))}
         </div>
+        <p className="admin-note">
+          Morning nudge: <a href="/welcome">turn it on or off for this device</a>.
+        </p>
         <div className="admin-actions">
           <RunButton kind="daily" action={triggerRunAction} />
           <RunButton kind="weekly" action={triggerRunAction} />

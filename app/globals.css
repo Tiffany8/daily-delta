@@ -1441,3 +1441,13 @@ p.sources a {
   }
   .hover-actions button:first-child { border-color: var(--accent-line); color: var(--accent); }
 }
+
+/* edition footer: one line on laptops; two deliberate rows on phones */
+.page-footer { flex-wrap: wrap; }
+.page-footer .footer-theme { display: inline-flex; }
+@media (max-width: 899px) {
+  .page-footer { display: grid; grid-template-columns: 1fr auto; row-gap: 14px; align-items: center; }
+  .page-footer .day-nav { grid-column: 1; grid-row: 1; }
+  .page-footer .footer-theme { grid-column: 2; grid-row: 1; }
+  .page-footer .site-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 8px; }
+}
