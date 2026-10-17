@@ -766,64 +766,74 @@ button.theme-toggle {
 :root[data-theme="dark"] .theme-toggle .sun { display: inline; }
 :root[data-theme="dark"] .theme-toggle .moon { display: none; }
 
-/* --- item controls: Done, thumb, reason chips (§8.0a, §9.4) --- */
-.item-controls { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
-.control-row { display: flex; align-items: center; gap: 8px; }
-.done-btn {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  background: var(--card);
-  font-family: var(--font-body), sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--body);
-  cursor: pointer;
-}
-.done-btn.on { border-color: var(--accent-line); color: var(--accent); background: var(--accent-soft); }
-.thumb-btn {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
+/* --- item controls: Done, thumb, reason chips (§8.0a, §9.4) ---
+   Folded into the item's last line in the sources' mono register, unboxed:
+   the mockup's 44px white boxes read as a form bolted onto the item. Tap
+   targets stay 44px tall; only the drawing is quiet. */
+.item-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  background: var(--card);
+  justify-content: space-between;
+  column-gap: 12px;
+}
+.item-foot .sources { flex: 1 1 auto; min-width: 0; }
+.item-controls { display: contents; }
+.control-row { display: flex; align-items: center; margin-right: -10px; }
+.done-btn, .thumb-btn {
+  min-height: 44px;
+  border: none;
+  background: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
   cursor: pointer;
 }
+.done-btn { padding: 0 10px; }
+.done-btn.on { color: var(--accent); }
+.thumb-btn {
+  width: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .thumb-btn svg path { fill: none; }
-.thumb-btn.on { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.thumb-btn.on svg path { fill: var(--bg); }
+.thumb-btn.on { color: var(--accent); }
+.thumb-btn.on svg path { fill: var(--accent-soft); }
+.done-btn:hover, .thumb-btn:hover { color: var(--accent); }
+.reason-chips {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: -4px;
+}
 .what-landed {
+  margin-right: 3px;
   font-family: var(--font-mono), monospace;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.reason-chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .reason-chip {
-  min-height: 44px;
-  padding: 0 15px;
+  min-height: 34px;
+  padding: 0 10px;
   border: 1px solid var(--rule);
-  border-radius: 22px;
-  background: var(--card);
-  font-family: var(--font-body), sans-serif;
-  font-size: 13px;
+  border-radius: 17px;
+  background: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--body);
   cursor: pointer;
 }
-.reason-chip.on {
-  border: 1.5px solid var(--accent);
-  background: var(--accent-soft);
-  font-weight: 600;
-  color: var(--accent);
-}
+.reason-chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 
 /* --- archive swipe (§8.1) --- */
 .swipe { position: relative; overflow: hidden; touch-action: pan-y; }

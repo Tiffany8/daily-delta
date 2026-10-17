@@ -91,10 +91,10 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
         >
           <Thumb />
         </button>
-        {thumbed && (asking || reason) && <span className="what-landed">what landed?</span>}
       </div>
       {thumbed && (asking || reason) && (
         <div className="reason-chips">
+          <span className="what-landed">what landed?</span>
           {REASONS.map((r) => (
             <button
               key={r.value}

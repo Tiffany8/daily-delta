@@ -119,15 +119,19 @@ function ItemBlock({ item, weekly, state }: { item: Item; weekly: boolean; state
         </details>
       )}
       <ActionRow action={item.action} />
-      <div className="sources">
-        {item.sources.map((s, i) => (
-          <a key={i} href={s.url}>
-            {s.name.toLowerCase()}
-          </a>
-        ))}
+      {/* the item's last line: sources left, Done + thumb right in the same
+          mono register — controls signed in only (state is passed exactly
+          when there is someone to write it) */}
+      <div className="item-foot">
+        <div className="sources">
+          {item.sources.map((s, i) => (
+            <a key={i} href={s.url}>
+              {s.name.toLowerCase()}
+            </a>
+          ))}
+        </div>
+        {state && <ItemControls id={item.id} initial={state} />}
       </div>
-      {/* signed in only — state is passed exactly when there is someone to write it */}
-      {state && <ItemControls id={item.id} initial={state} />}
     </article>
   );
 }
