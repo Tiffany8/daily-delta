@@ -1,4 +1,8 @@
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="8" fill="#1a1a2e"/>
-  <circle cx="16" cy="16" r="8" fill="#80513d"/>
+  <!-- Diff favicon: the app mark redrawn for 16–32px — the D and a one-minus-two-plus diff gutter, strokes thick enough to survive the size -->
+  <rect width="32" height="32" rx="7" fill="#1a1a2e"/>
+  <path d="M14 7.5 H18.5 Q26 7.5 26 16 Q26 24.5 18.5 24.5 H14 Z" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M5.5 8.5 H10" stroke="#b4b4c6" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M5.5 15.5 H10 M7.75 13.7 V17.3" stroke="#e3a283" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M5.5 22.5 H10 M7.75 20.7 V24.3" stroke="#e3a283" stroke-width="2.2" stroke-linecap="round"/>
 </svg>

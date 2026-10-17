@@ -38,7 +38,10 @@ export const metadata: Metadata = {
   description: "Three things that moved, most weekday mornings.",
   // iOS home screen (PRD §9.2): full screen, its own icon, no Safari chrome
   appleWebApp: { capable: true, title: "Diff", statusBarStyle: "default" },
-  icons: { apple: "/apple-touch-icon.png?v=4" }, // bump ?v with the art (see manifest.ts)
+  // the home-screen icon comes from app/apple-icon.png (Next's file
+  // convention — the setup card-game uses); Next emits only the newer
+  // mobile-web-app-capable, so the Apple one is spelled out, as improv does
+  other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {

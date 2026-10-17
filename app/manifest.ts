@@ -18,10 +18,10 @@ export default function manifest(): MetadataRoute.Manifest {
       // public/icon.svg at all: Next's app/icon.svg convention (the favicon)
       // owns that path. iOS picked it, couldn't use it, and fell back to a
       // letter tile — the "plain D" on her home screen.
-      { src: "/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" },
-      { src: "/icon-192.png?v=4", sizes: "192x192", type: "image/png" },
-      { src: "/icon-512.png?v=4", sizes: "512x512", type: "image/png" },
-      { src: "/icon-maskable.png?v=4", sizes: "1024x1024", type: "image/png", purpose: "maskable" },
+      { src: "/apple-touch-icon.png?v=5", sizes: "180x180", type: "image/png" },
+      { src: "/icon-192.png?v=5", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512.png?v=5", sizes: "512x512", type: "image/png" },
+      { src: "/icon-maskable.png?v=5", sizes: "1024x1024", type: "image/png", purpose: "maskable" },
     ],
   };
 }
