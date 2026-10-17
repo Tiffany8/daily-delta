@@ -61,7 +61,17 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
   // clutter). Picking a reason, or tapping anywhere else, folds them away;
   // the chosen reason then rests as one small word beside the thumb.
   const [asking, setAsking] = useState(false);
+  // Done and the thumb are deliberately independent — handled vs. liked —
+  // but side by side they read as one question (her review). Done therefore
+  // says what it did, briefly, each time: the meaning is learned in use.
+  const [said, setSaid] = useState("");
   const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!said) return;
+    const t = setTimeout(() => setSaid(""), 3500);
+    return () => clearTimeout(t);
+  }, [said]);
   const verified = initial.mastery === "verified";
 
   useEffect(() => {
@@ -76,13 +86,19 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
   async function toggleDone() {
     const next = !done;
     setDone(next);
-    if (!(await post({ op: "done", id, on: next }))) setDone(!next);
+    setAsking(false);
+    setSaid(next ? "handled — won’t carry over" : "back in rotation");
+    if (!(await post({ op: "done", id, on: next }))) {
+      setDone(!next);
+      setSaid("");
+    }
   }
 
   async function toggleThumb() {
     const next = !thumbed;
     setThumbed(next);
     setAsking(next);
+    setSaid("");
     if (!next) setReason(null);
     if (!(await post({ op: "thumb", id, on: next }))) {
       setThumbed(!next);
@@ -131,6 +147,7 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
           <Thumb />
         </button>
       </div>
+      {said && !asking && <p className="control-said" role="status">{said}</p>}
       {thumbed && asking && (
         <div className="reason-chips">
           <span className="what-landed">what landed?</span>

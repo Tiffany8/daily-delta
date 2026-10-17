@@ -1125,3 +1125,18 @@ button.theme-toggle {
   color: var(--accent);
   cursor: pointer;
 }
+/* Done says what it did, for a moment — handled, not rated */
+.control-said {
+  flex-basis: 100%;
+  margin: -8px 0 0;
+  text-align: right;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  animation: said-fade 3.5s ease forwards;
+}
+@keyframes said-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .control-said { animation: none; } }
+/* ✓ and 👍 are two tools, not one choice — a little air between them */
+.done-btn { margin-right: 6px; }
