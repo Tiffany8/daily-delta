@@ -31,3 +31,30 @@ export function RunButton({
     </div>
   );
 }
+
+// A preview publishes nothing, but it costs a model run and a few minutes —
+// so it asks too (her review: it fired on a stray tap). Wraps the server
+// action form's submit buttons with a confirm.
+export function PreviewButtons({ draftKeys }: { draftKeys: string[] }) {
+  return (
+    <>
+      {(["daily", "weekly"] as const).map((kind) => (
+        <button
+          key={kind}
+          type="submit"
+          name="kind"
+          value={kind}
+          onClick={(e) => {
+            const using = draftKeys.length ? `your drafts of ${draftKeys.join(", ")}` : "the live instructions (no drafts)";
+            const ok = confirm(
+              `Preview a ${kind} with ${using}?\n\nIt runs the whole pipeline but publishes nothing — no edition replaced, no nudge. Takes about ${kind === "weekly" ? "4" : "2"} minutes and costs about $${kind === "weekly" ? "0.75" : "0.50"}.`
+            );
+            if (!ok) e.preventDefault();
+          }}
+        >
+          Preview {kind}
+        </button>
+      ))}
+    </>
+  );
+}

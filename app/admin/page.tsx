@@ -4,7 +4,7 @@ import { isSignedIn } from "@/lib/auth";
 import { getDocs, getReliability, getRuns, repoDoc, saveDoc } from "@/lib/admin";
 import { canCommit, commitDraft, discardDraft, getDrafts, recentPreviews, saveDraft, startPreview } from "@/lib/drafts";
 import { inngest } from "@/inngest/client";
-import { RunButton } from "@/components/AdminControls";
+import { PreviewButtons, RunButton } from "@/components/AdminControls";
 
 export const dynamic = "force-dynamic";
 
@@ -202,14 +202,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         )}
         <form action={previewAction} className="preview-bar">
           <span className="admin-note">
-            {draftKeys.length ? `Preview with drafts (${draftKeys.join(", ")}):` : "Preview (no drafts — same as live):"}
+            {draftKeys.length
+              ? `Try your drafts (${draftKeys.join(", ")}) without publishing:`
+              : "Try the current instructions without publishing (no drafts yet):"}
           </span>
-          <button type="submit" name="kind" value="daily">
-            Daily
-          </button>
-          <button type="submit" name="kind" value="weekly">
-            Weekly
-          </button>
+          <PreviewButtons draftKeys={draftKeys} />
         </form>
         {previews.length > 0 && (
           <ul className="preview-list">
