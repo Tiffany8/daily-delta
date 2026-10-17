@@ -116,6 +116,12 @@ Probed from a sandbox with narrower egress than Vercel. Re-check and update `SOU
 - `public.api.bsky.app` — connection dropped twice, needs no auth, probably egress.
 - `buttondown.com/ainews/rss` — resolves, but its latest entry says "We have moved!!". Find the new URL or drop it.
 
+## Ideas — next, after the clean week (2026-10-16)
+
+- **Goals — turn "staying current" into "getting better on purpose."** Today the pipeline knows what she has *seen*, not where she's *going*. A short goals section in PROFILE.md (e.g. "senior applied-AI engineer: evals, agent reliability, cost/latency trade-offs") that the pipeline reads: favour items and `change` actions in goal areas; aim the weekly task at the weakest goal; `/skills` shows progress per goal; a monthly "what changed in my practice" view built from Kept notes and finished tasks. Honest limit to design around: quiz = comprehension, Done = self-report, the skills map = exposure + recall — none of it measures ability yet. To brainstorm with her before building.
+- **Podcasts as a source.** Episode feeds are easy (RSS); the substance is the hard part — show notes are thin, so it needs transcripts: published ones where they exist (Latent Space posts text), YouTube captions for shows on YouTube (a `youtube` fetch kind already exists), or audio transcription as a last resort (cost, and a long-running step). Long episodes are natural "Saved for Sunday" material.
+- **An MCP server for Diff** — so Claude (desktop, Code, claude.ai) can read and act on her digest: search past items, ask what Diff said about a concept, quiz her on missed concepts, mark things done, draft from a week's items. Something to learn by building: tools + resources over the official TypeScript SDK, served from this app (a remote HTTP endpoint behind her auth) or locally over stdio.
+
 ## Deferred on purpose
 
 - **Open-sourcing it (her idea, 2026-10-16 — "not now").** So others can run their own. Needs: personal content split into templates (PROFILE.md, the tuned SOURCES.md, prompt passages that assume one reader); single-user assumptions named (one passphrase, one push subscriber, "her" in prompts/docs); a setup guide covering Vercel, Supabase, Inngest, AI Gateway and the optional xAI / VAPID / GitHub keys, ideally one command to create the schema; and a scan of git history for secrets or private notes before the repo goes public.
