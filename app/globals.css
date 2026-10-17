@@ -1138,5 +1138,10 @@ button.theme-toggle {
 }
 @keyframes said-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .control-said { animation: none; } }
-/* ✓ and 👍 are two tools, not one choice — a little air between them */
-.done-btn { margin-right: 6px; }
+/* ✓ at the top-right of the tag line — a status for the whole item */
+.item-tags { position: relative; }
+.done-top { margin-left: auto; display: flex; align-items: center; margin-right: -12px; margin-block: -12px; }
+.done-top .control-said { flex-basis: auto; margin: 0 2px 0 0; text-align: right; }
+/* Still open rows: ✓ clears the row (the item stops following you) */
+.carried-row { align-items: center; }
+.still-open-done { width: 40px; height: 40px; margin: -8px -10px -8px -4px; flex-shrink: 0; }

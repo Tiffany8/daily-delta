@@ -52,27 +52,101 @@ function Check() {
   );
 }
 
-export function ItemControls({ id, initial }: { id: string; initial: ItemState }) {
-  const [done, setDone] = useState(initial.mastery === "acted");
-  const [thumbed, setThumbed] = useState(initial.thumbed);
-  const [reason, setReason] = useState<Reason | null>(initial.thumb_reason);
-  // The chips are a question asked once, right after the thumb — not a
-  // permanent second row (her review: three controls on every item read as
-  // clutter). Picking a reason, or tapping anywhere else, folds them away;
-  // the chosen reason then rests as one small word beside the thumb.
-  const [asking, setAsking] = useState(false);
-  // Done and the thumb are deliberately independent — handled vs. liked —
-  // but side by side they read as one question (her review). Done therefore
-  // says what it did, briefly, each time: the meaning is learned in use.
-  const [said, setSaid] = useState("");
-  const root = useRef<HTMLDivElement>(null);
+// Two separate tools, placed apart on purpose (her call): ✓ Done sits at the
+// top-right of the item, a status for the whole thing; the thumb sits at the
+// bottom, where you've read it and have an opinion. Side by side they read
+// as two answers to one question — they aren't (PRD §8.0a vs §8.0c).
 
+const STILL_OPEN_EVENT = "diff:still-open-done";
+
+/** ✓ Done at the top of an item. Says what it did, briefly, each time. */
+export function DoneButton({ id, initial }: { id: string; initial: ItemState }) {
+  const [done, setDone] = useState(initial.mastery === "acted");
+  const [said, setSaid] = useState("");
   useEffect(() => {
     if (!said) return;
     const t = setTimeout(() => setSaid(""), 3500);
     return () => clearTimeout(t);
   }, [said]);
-  const verified = initial.mastery === "verified";
+  if (initial.mastery === "verified") return null;
+
+  async function toggle() {
+    const next = !done;
+    setDone(next);
+    setSaid(next ? "Done — won’t show up in Still open again" : "Undone — it can show up in Still open again");
+    if (!(await post({ op: "done", id, on: next }))) {
+      setDone(!next);
+      setSaid("");
+    }
+  }
+
+  return (
+    <span className="done-top">
+      {said && (
+        <span className="control-said" role="status">
+          {said}
+        </span>
+      )}
+      <button
+        type="button"
+        className={`done-btn${done ? " on" : ""}`}
+        aria-label={done ? "Done — tap to undo" : "Done"}
+        title="Done"
+        aria-pressed={done}
+        onClick={toggle}
+      >
+        <Check />
+      </button>
+    </span>
+  );
+}
+
+/** ✓ on a Still open row: the item stops following you, and the row goes. */
+export function StillOpenDone({ id }: { id: string }) {
+  return (
+    <button
+      type="button"
+      className="done-btn still-open-done"
+      aria-label="Done — remove from Still open"
+      title="Done"
+      onClick={async (e) => {
+        // the row is a <summary>; don't let the tap also open it
+        e.preventDefault();
+        e.stopPropagation();
+        const row = (e.currentTarget as HTMLElement).closest("details");
+        if (row) row.hidden = true;
+        window.dispatchEvent(new CustomEvent(STILL_OPEN_EVENT));
+        if (!(await post({ op: "done", id, on: true }))) {
+          if (row) row.hidden = false;
+          window.dispatchEvent(new CustomEvent(STILL_OPEN_EVENT, { detail: -1 }));
+        }
+      }}
+    >
+      <Check />
+    </button>
+  );
+}
+
+/** "N still open", kept true as rows are cleared. */
+export function StillOpenCount({ initial, suffix = "" }: { initial: number; suffix?: string }) {
+  const [n, setN] = useState(initial);
+  useEffect(() => {
+    const on = (e: Event) => setN((v) => v - ((e as CustomEvent).detail === -1 ? -1 : 1));
+    window.addEventListener(STILL_OPEN_EVENT, on);
+    return () => window.removeEventListener(STILL_OPEN_EVENT, on);
+  }, []);
+  return <>{`${n}${suffix}`}</>;
+}
+
+/** The thumb, at the bottom of an item, with its one-time reason question. */
+export function ThumbControls({ id, initial }: { id: string; initial: ItemState }) {
+  const [thumbed, setThumbed] = useState(initial.thumbed);
+  const [reason, setReason] = useState<Reason | null>(initial.thumb_reason);
+  // The chips are a question asked once, right after the thumb — not a
+  // permanent second row. Picking a reason, or tapping anywhere else, folds
+  // them away; the chosen reason rests as one small word beside the thumb.
+  const [asking, setAsking] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!asking) return;
@@ -83,22 +157,10 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
     return () => document.removeEventListener("pointerdown", away);
   }, [asking]);
 
-  async function toggleDone() {
-    const next = !done;
-    setDone(next);
-    setAsking(false);
-    setSaid(next ? "Done — won’t show up in Still open again" : "Undone — it can show up in Still open again");
-    if (!(await post({ op: "done", id, on: next }))) {
-      setDone(!next);
-      setSaid("");
-    }
-  }
-
   async function toggleThumb() {
     const next = !thumbed;
     setThumbed(next);
     setAsking(next);
-    setSaid("");
     if (!next) setReason(null);
     if (!(await post({ op: "thumb", id, on: next }))) {
       setThumbed(!next);
@@ -119,18 +181,6 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
   return (
     <div className="item-controls" ref={root}>
       <div className="control-row">
-        {!verified && (
-          <button
-            type="button"
-            className={`done-btn${done ? " on" : ""}`}
-            aria-label={done ? "Done — tap to undo" : "Done"}
-            title="Done"
-            aria-pressed={done}
-            onClick={toggleDone}
-          >
-            <Check />
-          </button>
-        )}
         {thumbed && label && !asking && (
           <button type="button" className="reason-word" onClick={() => setAsking(true)} aria-label={`Landed as ${label} — change`}>
             {label.toLowerCase()}
@@ -147,7 +197,6 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
           <Thumb />
         </button>
       </div>
-      {said && !asking && <p className="control-said" role="status">{said}</p>}
       {thumbed && asking && (
         <div className="reason-chips">
           <span className="what-landed">what landed?</span>

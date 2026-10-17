@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Digest, Item, Action } from "@/lib/digest";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { ItemControls, SeenMarker } from "@/components/ItemControls";
+import { DoneButton, SeenMarker, StillOpenCount, StillOpenDone, ThumbControls } from "@/components/ItemControls";
 import { Quiz, TaskDone } from "@/components/Quiz";
 import type { ItemState } from "@/lib/state";
 
@@ -82,12 +82,24 @@ function ActionRow({ action }: { action: Action }) {
   );
 }
 
-function ItemBlock({ item, weekly, state }: { item: Item; weekly: boolean; state?: ItemState }) {
+function ItemBlock({
+  item,
+  weekly,
+  state,
+  inStillOpen = false,
+}: {
+  item: Item;
+  weekly: boolean;
+  state?: ItemState;
+  /** inside a Still open row, whose own ✓ does the job */
+  inStillOpen?: boolean;
+}) {
   return (
     <article className="item" id={item.id}>
       <div className="item-tags">
         <span className={`tag-chip tag-${item.tag}`}>{item.tag}</span>
         <span className="item-topic">{item.topic}</span>
+        {state && !inStillOpen && <DoneButton id={item.id} initial={state} />}
       </div>
       <h2>{item.headline}</h2>
       <p className="why">{inline(item.why_it_matters)}</p>
@@ -130,7 +142,7 @@ function ItemBlock({ item, weekly, state }: { item: Item; weekly: boolean; state
             </a>
           ))}
         </div>
-        {state && <ItemControls id={item.id} initial={state} />}
+        {state && <ThumbControls id={item.id} initial={state} />}
       </div>
     </article>
   );
@@ -247,7 +259,7 @@ export function Edition({
       ]
     : [
         fresh.length ? `${fresh.length} new` : "Nothing new",
-        carried.length ? `${carried.length} still open` : null,
+        carried.length ? <StillOpenCount key="so" initial={carried.length} suffix=" still open" /> : null,
         fresh.length ? "~60 s" : null,
         actMinutes ? `${actMinutes} min if you act` : null,
       ];
@@ -260,7 +272,14 @@ export function Edition({
           {number != null && <span className="number">No. {String(number).padStart(3, "0")}</span>}
         </div>
         <h1 className="date">{editionDate(digest.date)}</h1>
-        <p className="meta-line">{meta.filter(Boolean).join(" · ")}</p>
+        <p className="meta-line">
+          {meta.filter(Boolean).map((m, i) => (
+            <span key={i}>
+              {i > 0 && " · "}
+              {m}
+            </span>
+          ))}
+        </p>
         <div className="head-rule" />
       </header>
 
@@ -300,7 +319,9 @@ export function Edition({
 
       {!isWeekly && carried.length > 0 && (
         <section className="carried">
-          <span className="section-label">Still open · {carried.length}</span>
+          <span className="section-label">
+            Still open · <StillOpenCount initial={carried.length} />
+          </span>
           {/* each row opens in place to the full item — the digest carries the
               whole item, and a title alone can't be read or followed (design/
               today-light.html draws these as links) */}
@@ -310,8 +331,9 @@ export function Edition({
                 <span className={`dot dot-${it.tag}`} />
                 <span className="headline">{it.headline}</span>
                 <span className="carry-n">×{it.carry_count}</span>
+                {states?.[it.id] && <StillOpenDone id={it.id} />}
               </summary>
-              <ItemBlock item={it} weekly={false} state={states?.[it.id]} />
+              <ItemBlock item={it} weekly={false} state={states?.[it.id]} inStillOpen />
             </details>
           ))}
         </section>
