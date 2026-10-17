@@ -1028,7 +1028,8 @@ button.theme-toggle {
 .quiz-end { margin-left: auto; font-family: var(--font-editorial), serif; font-style: italic; font-size: 14px; color: var(--body); }
 
 /* --- first run (design/first-run.html, PRD §9.2) --- */
-.fr { padding-top: 40px; }
+.fr { padding-top: 28px; }
+.fr .fr-icon { margin-top: 18px; }
 .fr-icon { display: block; border-radius: 12px; }
 .fr .page-title { margin-top: 20px; }
 .fr-lede { margin: 10px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--body); }
@@ -1110,5 +1111,17 @@ button.theme-toggle {
   font-family: var(--font-body), sans-serif;
   font-size: 14px;
   color: var(--body);
+  cursor: pointer;
+}
+/* the chosen reason, at rest: one quiet word beside the thumb; tap to change */
+.reason-word {
+  min-height: 44px;
+  padding: 0 0 0 6px;
+  border: none;
+  background: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
   cursor: pointer;
 }

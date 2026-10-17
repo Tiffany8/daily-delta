@@ -18,6 +18,13 @@ export function RegisterSW() {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // a tapped notification asks the open app to go to its edition (sw.js)
+    const onMessage = (e: MessageEvent) => {
+      const url = e.data?.type === "open" && typeof e.data.url === "string" ? new URL(e.data.url, location.href) : null;
+      if (url && url.origin === location.origin) location.assign(url.href);
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
   }, []);
   return null;
 }

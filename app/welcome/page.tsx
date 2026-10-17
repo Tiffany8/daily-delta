@@ -11,6 +11,9 @@ export default async function WelcomePage() {
   return (
     <div className="frame fr">
       <MarkWelcomed />
+      <a className="back-link" href="/">
+        ‹&nbsp; Today
+      </a>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="fr-icon" src="/icon-192.png" alt="" width={52} height={52} />
       <h1 className="page-title">Diff</h1>
@@ -36,9 +39,9 @@ export default async function WelcomePage() {
           <NudgeButton signedIn={signedIn} />
         </div>
       </div>
+      {/* the no-badge rule (PRD §9.3), said plainly — the mockup's wording read as cryptic */}
       <p className="fr-promise">
-        There is no unread count, and there never will be. If you skip three days, nothing accumulates and
-        nothing turns red.
+        No red number on the icon, ever. Skip a few days and nothing piles up — you&rsquo;ll just see today&rsquo;s.
       </p>
       <a className="fr-skip" href="/">
         Skip — just read today

@@ -197,6 +197,9 @@ function makeDigestFunction(kind: DigestKind) {
         notifyEdition({
           kind,
           headline: digest.items.find((i) => (i.carry_count ?? 0) === 0)?.headline ?? null,
+          more: Math.max(0, digest.items.filter((i) => (i.carry_count ?? 0) === 0).length - 1),
+          // tapping it opens that edition at that item, not wherever she last was
+          url: `/d/${digest.id}#${digest.items.find((i) => (i.carry_count ?? 0) === 0)?.id ?? ""}`,
         })
       );
       await step.run("close-run", () =>

@@ -36,17 +36,31 @@ export async function saveSubscription(sub: { endpoint: string; keys: { p256dh: 
 export async function notifyEdition(opts: {
   kind: "daily" | "weekly";
   headline: string | null;
+  /** how many other new items the edition has — its size, never a backlog */
+  more?: number;
   url?: string;
 }): Promise<string> {
   try {
     if (!configured()) return "push: skipped (no VAPID keys)";
     const { rows } = await pool.query(`select endpoint, keys from push_subscriptions`);
     if (!rows.length) return "push: skipped (no subscriptions)";
-    const payload = JSON.stringify({
-      title: opts.kind === "weekly" ? "Diff · Weekly" : "Diff",
-      body: opts.headline ?? "A quiet day — nothing new moved.",
-      url: opts.url ?? (opts.kind === "weekly" ? "/weekly" : "/"),
-    });
+    // The headline is the title: iOS already labels every notification
+    // "from Diff", so a "Diff" title only repeated it (her review).
+    const more = opts.more ?? 0;
+    const payload = JSON.stringify(
+      opts.headline
+        ? {
+            title: opts.headline,
+            body:
+              opts.kind === "weekly"
+                ? "Sunday's read — with a quiz and a task."
+                : more > 0
+                  ? `And ${more} more — about a minute.`
+                  : "One thing today — about a minute.",
+            url: opts.url ?? (opts.kind === "weekly" ? "/weekly" : "/"),
+          }
+        : { title: "Nothing new moved today", body: "A quiet day, on purpose.", url: opts.url ?? "/" }
+    );
     let sent = 0;
     const failed: string[] = [];
     for (const r of rows) {

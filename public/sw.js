@@ -104,8 +104,8 @@ self.addEventListener("push", (event) => {
     data = event.data ? event.data.json() : {};
   } catch {}
   event.waitUntil(
-    self.registration.showNotification(data.title || "Diff", {
-      body: data.body || "Today's edition is here.",
+    self.registration.showNotification(data.title || "Today's edition is here", {
+      body: data.body || "",
       icon: "/icon-192.png",
       tag: "delta-edition", // a new edition replaces an unread old one — they never stack
       data: { url: data.url || "/" },
@@ -119,13 +119,16 @@ self.addEventListener("notificationclick", (event) => {
   event.waitUntil(
     (async () => {
       const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      for (const w of wins) {
-        if ("focus" in w) {
-          await w.navigate(target).catch(() => {});
-          return w.focus();
-        }
-      }
-      return self.clients.openWindow(target);
+      const w = wins[0];
+      if (!w) return self.clients.openWindow(target);
+      // Bring the app forward, then send it to the edition. WindowClient.navigate
+      // is refused on iOS — it left her wherever she'd been — so the page is
+      // also told to go there itself (RegisterSW listens for this message).
+      await w.focus().catch(() => {});
+      try {
+        if (await w.navigate(target)) return;
+      } catch {}
+      w.postMessage({ type: "open", url: target });
     })()
   );
 });

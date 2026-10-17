@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ItemState, Reason } from "@/lib/state";
 
 // Done + thumb + reason chips (PRD §8.0a, §8.0c, §9.4; design/today-light.html).
@@ -56,10 +56,22 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
   const [done, setDone] = useState(initial.mastery === "acted");
   const [thumbed, setThumbed] = useState(initial.thumbed);
   const [reason, setReason] = useState<Reason | null>(initial.thumb_reason);
-  // chips show right after a thumb, and stay while a reason is set;
-  // a bare thumb from an earlier visit doesn't nag for one
+  // The chips are a question asked once, right after the thumb — not a
+  // permanent second row (her review: three controls on every item read as
+  // clutter). Picking a reason, or tapping anywhere else, folds them away;
+  // the chosen reason then rests as one small word beside the thumb.
   const [asking, setAsking] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const verified = initial.mastery === "verified";
+
+  useEffect(() => {
+    if (!asking) return;
+    const away = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setAsking(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [asking]);
 
   async function toggleDone() {
     const next = !done;
@@ -82,11 +94,14 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
     const prev = reason;
     const next = reason === r ? null : r;
     setReason(next);
+    setAsking(false);
     if (!(await post({ op: "reason", id, reason: next }))) setReason(prev);
   }
 
+  const label = REASONS.find((r) => r.value === reason)?.label;
+
   return (
-    <div className="item-controls">
+    <div className="item-controls" ref={root}>
       <div className="control-row">
         {!verified && (
           <button
@@ -100,6 +115,11 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
             <Check />
           </button>
         )}
+        {thumbed && label && !asking && (
+          <button type="button" className="reason-word" onClick={() => setAsking(true)} aria-label={`Landed as ${label} — change`}>
+            {label.toLowerCase()}
+          </button>
+        )}
         <button
           type="button"
           className={`thumb-btn${thumbed ? " on" : ""}`}
@@ -111,7 +131,7 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
           <Thumb />
         </button>
       </div>
-      {thumbed && (asking || reason) && (
+      {thumbed && asking && (
         <div className="reason-chips">
           <span className="what-landed">what landed?</span>
           {REASONS.map((r) => (
