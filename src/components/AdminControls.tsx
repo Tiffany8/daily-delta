@@ -18,14 +18,14 @@ export function RunButton({
         type="button"
         disabled={busy}
         onClick={async () => {
-          if (!confirm(`Run the ${kind} now? It replaces today's ${kind} edition if there is one, and sends a nudge.`))
+          if (!confirm(`Publish a real ${kind} run now? It replaces today's ${kind} edition if there is one, and sends a nudge. To try changes without publishing, use Preview under Pipeline docs.`))
             return;
           setBusy(true);
           setMsg(await action(kind));
           setBusy(false);
         }}
       >
-        {busy ? "Queuing…" : `Run ${kind} now`}
+        {busy ? "Queuing…" : `Publish a real ${kind} now`}
       </button>
       {msg && <span className="admin-note">{msg}</span>}
     </div>

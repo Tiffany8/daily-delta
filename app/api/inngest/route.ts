@@ -1,6 +1,7 @@
 import { serve } from "inngest/next";
 import { inngest } from "../../../src/inngest/client";
 import { dailyDigest, weeklyDigest } from "../../../src/inngest/digest";
+import { previewDigest } from "../../../src/inngest/preview";
 
 // Pro's Fluid ceiling, not the 300s default: each step is its own invocation,
 // and the weekly select+write (items + diagram SVG + quiz + task in one
@@ -10,5 +11,5 @@ export const maxDuration = 800;
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [dailyDigest, weeklyDigest],
+  functions: [dailyDigest, weeklyDigest, previewDigest],
 });

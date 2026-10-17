@@ -1263,3 +1263,32 @@ a.tag-chip { text-decoration: none; }
 /* the Keep/Remove buttons sit behind the row; until a swipe starts they're
    hidden, or their edges peek out between rows as stray hairlines */
 .swipe:not(.open) .swipe-actions { visibility: hidden; }
+.admin-msg { margin: 0; padding: 8px 10px; border-left: 2px solid var(--accent); background: var(--accent-soft); font-size: 12.5px; word-break: break-word; }
+.preview-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.preview-bar button, .draft-actions button, .commit-form button {
+  min-height: 36px; padding: 0 12px; border: 1px solid var(--accent); border-radius: 5px;
+  background: var(--card); color: var(--accent); font-family: var(--font-body), sans-serif; font-size: 13px; cursor: pointer;
+}
+.commit-form button { background: var(--accent); color: var(--bg); }
+.commit-form button:disabled { opacity: 0.5; cursor: default; }
+.preview-list { margin: 0; padding-left: 16px; font-family: var(--font-mono), monospace; font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+.preview-list a { color: var(--body); }
+.draft-actions { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; }
+.commit-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.commit-form input { flex: 1 1 14rem; min-height: 36px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 5px; background: var(--card); color: var(--ink); font-size: 14px; }
+.preview-banner-wrap { padding-bottom: 0; min-height: 0; } /* .frame is full-height; the edition follows directly */
+.preview-banner { margin-top: 14px; padding: 14px; border: 1.5px dashed var(--accent); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+.preview-banner.failed { border-color: var(--ink); }
+.preview-title { margin: 0; font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.preview-banner .admin-note a { color: var(--accent); }
+/* admin tabs — three jobs, three views */
+.admin-tabs { margin-top: 16px; display: flex; gap: 4px; border-bottom: 1px solid var(--rule); }
+.admin-tabs a {
+  padding: 10px 12px; margin-bottom: -1px; border-bottom: 2px solid transparent;
+  font-family: var(--font-mono), monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none;
+}
+.admin-tabs a.on { color: var(--ink); border-bottom-color: var(--accent); }
+.tab-flag { color: var(--accent); text-transform: none; letter-spacing: 0; }
+.admin .admin-section:first-of-type { margin-top: 20px; }
+.preview-bar .admin-note { flex-basis: 100%; }

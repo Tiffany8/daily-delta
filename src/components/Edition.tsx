@@ -357,6 +357,7 @@ export function Edition({
         <p className="note nav-links">
           {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
           <a href="/archive">Archive</a>
+          <a href="/skills">Skills</a>
           {!states && <a href="/login">Sign in</a>}
           <a href="/welcome">Nudge</a>
           {states && <a href="/admin">Admin</a>}

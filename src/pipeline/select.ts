@@ -21,9 +21,11 @@ export interface Selection {
   thumbsNote?: string; // §8.0b — whether thumbs were given or withheld this run
 }
 
-async function loadDocs(): Promise<Record<string, string>> {
+/** `override` = a preview run's drafts (/admin): those keys replace the live
+ *  docs for this run only. Scheduled runs never pass one. */
+async function loadDocs(override?: Record<string, string>): Promise<Record<string, string>> {
   const { rows } = await pool.query(`select key, markdown from pipeline_docs`);
-  const docs = Object.fromEntries(rows.map((r: any) => [r.key, r.markdown]));
+  const docs = { ...Object.fromEntries(rows.map((r: any) => [r.key, r.markdown])), ...(override ?? {}) };
   for (const key of ["prompt", "sources", "profile"]) {
     if (!docs[key])
       throw new Error(`pipeline_docs is missing "${key}" — run \`npm run seed:docs\` once against this database`);
@@ -243,9 +245,10 @@ export async function buildSelectContext(opts: {
   date: string; // YYYY-MM-DD, America/New_York
   results: SourceResult[];
   carriedIds: string[];
+  docsOverride?: Record<string, string>;
 }): Promise<SelectContext> {
   const [docs, recent, thumbsJson, existingIds, held, exploring, skills] = await Promise.all([
-    loadDocs(),
+    loadDocs(opts.docsOverride),
     recentDigests(),
     thumbs(),
     usedItemIds(),
@@ -429,8 +432,11 @@ export interface ExtrasContext {
   reviewIds: string[];
 }
 
-export async function buildExtrasContext(digest: Digest): Promise<ExtrasContext> {
-  const docs = await loadDocs();
+export async function buildExtrasContext(
+  digest: Digest,
+  docsOverride?: Record<string, string>
+): Promise<ExtrasContext> {
+  const docs = await loadDocs(docsOverride);
   // spaced review (skills map): earlier items whose concepts need checking
   const review = await quizReviewPool(digest.items.map((i) => i.id));
   // the pipeline prompt carries the weekly diagram/quiz/task rules; SOURCES.md
