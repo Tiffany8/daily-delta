@@ -110,7 +110,7 @@ export function NudgeButton({ signedIn }: { signedIn: boolean }) {
         <a href="/login">Sign in</a> first, then turn on the nudge.
       </p>
     );
-  if (state === "on") return <NudgeOn />;
+  if (state === "on") return <NudgeOn onOff={() => setState("off")} />;
   return (
     <>
       <button type="button" className="nudge-btn" onClick={turnOn} disabled={state === "working"}>
@@ -157,8 +157,30 @@ export function HomeScreenStep() {
   );
 }
 
-function NudgeOn() {
+function NudgeOn({ onOff }: { onOff: () => void }) {
   const [test, setTest] = useState("");
+  const [turningOff, setTurningOff] = useState(false);
+
+  // her review: once on, there was no way back
+  async function turnOff() {
+    setTurningOff(true);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        await fetch("/api/push/unsubscribe", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ endpoint: sub.endpoint }),
+        });
+        await sub.unsubscribe();
+      }
+      onOff();
+    } finally {
+      setTurningOff(false);
+    }
+  }
+
   return (
     <>
       <p className="nudge-on">The morning nudge is on.</p>
@@ -176,6 +198,9 @@ function NudgeOn() {
         {test === "sending" ? "Sending…" : "Send a test nudge"}
       </button>
       {test && test !== "sending" && <p className="nudge-note">{test}</p>}
+      <button type="button" className="nudge-off" onClick={turnOff} disabled={turningOff}>
+        {turningOff ? "Turning off…" : "Turn off the morning nudge"}
+      </button>
     </>
   );
 }

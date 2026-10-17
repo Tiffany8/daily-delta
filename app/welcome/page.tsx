@@ -44,7 +44,7 @@ export default async function WelcomePage() {
         No red number on the icon, ever. Skip a few days and nothing piles up — you&rsquo;ll just see today&rsquo;s.
       </p>
       <a className="fr-skip" href="/">
-        Skip — just read today
+        Read today&rsquo;s edition
       </a>
     </div>
   );
