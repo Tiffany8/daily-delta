@@ -1,25 +1,35 @@
 import type { Metadata } from "next";
-import {
-  Playfair_Display,
-  Source_Serif_4,
-  DM_Sans,
-  JetBrains_Mono,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const display = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// Self-hosted, not next/font/google: the Google loader fetches CSS at build
+// time, and on 2026-10-16 a Google Fonts hiccup failed a production deploy
+// of code that had built fine minutes earlier. A build that can fail for
+// reasons outside the repo is a reliability hole. Latin variable files from
+// Fontsource (OFL, licences alongside in app/fonts/).
+const display = localFont({
+  src: "./fonts/playfair-display-latin-wght-normal.woff2",
+  weight: "400 900",
   variable: "--font-display",
 });
-const editorial = Source_Serif_4({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  weight: ["400", "500"],
+const editorial = localFont({
+  src: [
+    { path: "./fonts/source-serif-4-latin-wght-normal.woff2", style: "normal" },
+    { path: "./fonts/source-serif-4-latin-wght-italic.woff2", style: "italic" },
+  ],
+  weight: "200 900",
   variable: "--font-editorial",
 });
-const body = DM_Sans({ subsets: ["latin"], variable: "--font-body" });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const body = localFont({
+  src: "./fonts/dm-sans-latin-wght-normal.woff2",
+  weight: "100 1000",
+  variable: "--font-body",
+});
+const mono = localFont({
+  src: "./fonts/jetbrains-mono-latin-wght-normal.woff2",
+  weight: "100 800",
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
   title: "Delta",
