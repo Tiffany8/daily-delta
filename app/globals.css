@@ -1369,6 +1369,8 @@ p.sources a {
 .how-table th { text-align: left; font-family: var(--font-mono), monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0 8px 6px 0; border-bottom: 1px solid var(--ink); }
 .how-table td { vertical-align: top; padding: 9px 8px 9px 0; border-bottom: 1px solid var(--rule); color: var(--body); }
 .how-table td:first-child { color: var(--ink); width: 38%; }
+.how-compare td:first-child { width: 26%; }
+.how-compare td, .how-compare th { padding-right: 12px; }
 
 /* Wide pages (/how, /admin) use a laptop's width; editions keep the reading
    column on purpose — prose reads best at ~65–75 characters a line. */

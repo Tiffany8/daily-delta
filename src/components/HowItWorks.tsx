@@ -303,6 +303,76 @@ export function HowItWorks() {
       <PipelineDiagram />
       <PipelineDiagramWide />
 
+      <h2 className="how-h">Why it isn&rsquo;t an agent</h2>
+      <p className="how-p">The whole design fits in one line: ordinary code, models at fixed points, and every tap read back.</p>
+      <p className="how-p">
+        <strong>Ordinary code.</strong> A normal program runs the same steps in the same order every morning: fetch the
+        sources, pull out what&rsquo;s new, choose and write, check, save, send the nudge. No model decides what happens
+        next.
+      </p>
+      <p className="how-p">
+        <strong>Models at fixed points.</strong> A model is called at three known steps, each with one job: a fast model
+        pulls items out of each source, a strong model chooses and writes the edition, a mid-size model grades quiz
+        answers. Code checks every answer before it&rsquo;s used; an edition that doesn&rsquo;t match the format gets one
+        retry.
+      </p>
+      <p className="how-p">
+        <strong>Every tap read back.</strong> Your thumbs, ✓, Keep and quiz answers are saved, and the next run reads
+        them. That&rsquo;s all the learning is: better input on the next run, which you can see and undo. Nothing is
+        retrained.
+      </p>
+      <p className="how-p">The model decides what&rsquo;s worth reading. The code decides what happens next.</p>
+
+      <h2 className="how-h">What changed from v1</h2>
+      <p className="how-p">
+        v1 ran for two weeks as an AI agent: a scheduled Claude session, handed the instructions and a set of tools, that
+        worked through the morning&rsquo;s job on its own. The writing was good. Getting it to arrive wasn&rsquo;t.
+      </p>
+      <table className="how-table how-compare">
+        <thead>
+          <tr>
+            <th></th>
+            <th>v1 — an agent</th>
+            <th>Diff — a workflow</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Who picks the next step</td>
+            <td>The model</td>
+            <td>The code</td>
+          </tr>
+          <tr>
+            <td>Fetching sources</td>
+            <td>Tool calls the agent made, each needing permission</td>
+            <td>Plain code: no model, no permissions</td>
+          </tr>
+          <tr>
+            <td>When something goes wrong</td>
+            <td>The run waited for someone to tap Allow, and hung. Four of its last five runs stalled</td>
+            <td>Each step retries on its own, and a failure names the step</td>
+          </tr>
+          <tr>
+            <td>Your feedback</td>
+            <td>A tap couldn&rsquo;t reach the next run</td>
+            <td>Every tap is saved and read by the next run</td>
+          </tr>
+          <tr>
+            <td>Where you read it</td>
+            <td>A republished web page</td>
+            <td>An installable app with a morning nudge and offline reading</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="how-p">
+        What stayed: the content rules. v1 proved the digest was worth opening, and its two weeks of real editions are
+        where Diff&rsquo;s rules come from.
+      </p>
+      <p className="how-p">
+        The rule of thumb: use an agent when the path can&rsquo;t be known in advance. Diff&rsquo;s path is the same every
+        morning, so letting a model choose it only adds ways to fail.
+      </p>
+
       <h2 className="how-h">What each tap changes</h2>
       <p className="how-p">Feedback ranks; it never excludes. There is no downvote and no dismiss.</p>
       <table className="how-table">
@@ -357,7 +427,7 @@ export function HowItWorks() {
             <td>Stream its thinking; 120 s of silence = hung, a separate 720 s cap = slow</td>
           </tr>
           <tr>
-            <td>Held items lost when a Sunday failed</td>
+            <td>Saved-for-Sunday items lost when a Sunday failed</td>
             <td>Look back to the last weekly that actually published</td>
           </tr>
           <tr>
