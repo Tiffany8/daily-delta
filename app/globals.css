@@ -780,37 +780,35 @@ button.theme-toggle {
 .item-foot .sources { flex: 1 1 auto; min-width: 0; }
 .item-controls { display: contents; }
 .control-row { display: flex; align-items: center; margin-right: -10px; }
+/* two icons, one weight: check (Done) and thumb */
 .done-btn, .thumb-btn {
-  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: none;
   background: none;
-  font-family: var(--font-mono), monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  cursor: pointer;
-}
-.done-btn { padding: 0 10px; }
-.done-btn.on { color: var(--accent); }
-.thumb-btn {
-  width: 44px;
-  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: var(--muted);
+  cursor: pointer;
 }
-.thumb-btn svg path { fill: none; }
-.thumb-btn.on { color: var(--accent); }
-.thumb-btn.on svg path { fill: var(--accent-soft); }
+.done-btn svg circle, .thumb-btn svg path { fill: none; }
+.done-btn.on, .thumb-btn.on { color: var(--accent); }
+/* "on" is a solid fill, not a tint — it has to read at a glance */
+.done-btn.on svg circle { fill: var(--accent); }
+.done-btn.on svg path { stroke: var(--bg); }
+.thumb-btn.on svg path { fill: var(--accent); }
 .done-btn:hover, .thumb-btn:hover { color: var(--accent); }
+/* anchored under the thumb that asked the question, not adrift at the left */
 .reason-chips {
   flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 5px;
-  margin-top: -4px;
+  margin-top: -6px;
 }
 .what-landed {
   margin-right: 3px;

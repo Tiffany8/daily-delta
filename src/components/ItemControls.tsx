@@ -41,6 +41,17 @@ function Thumb() {
   );
 }
 
+// Done as an icon, matched to the thumb in size and stroke (her call
+// 2026-10-16: a word beside an icon read as an accident, not a pair).
+function Check() {
+  return (
+    <svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true">
+      <circle cx="9" cy="9" r="7" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M5.8 9.2l2.2 2.2 4.3-4.6" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function ItemControls({ id, initial }: { id: string; initial: ItemState }) {
   const [done, setDone] = useState(initial.mastery === "acted");
   const [thumbed, setThumbed] = useState(initial.thumbed);
@@ -78,14 +89,22 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
     <div className="item-controls">
       <div className="control-row">
         {!verified && (
-          <button type="button" className={`done-btn${done ? " on" : ""}`} aria-pressed={done} onClick={toggleDone}>
-            {done ? "Done ✓" : "Done"}
+          <button
+            type="button"
+            className={`done-btn${done ? " on" : ""}`}
+            aria-label={done ? "Done — tap to undo" : "Done"}
+            title="Done"
+            aria-pressed={done}
+            onClick={toggleDone}
+          >
+            <Check />
           </button>
         )}
         <button
           type="button"
           className={`thumb-btn${thumbed ? " on" : ""}`}
           aria-label="Thumbs up"
+          title="Thumbs up"
           aria-pressed={thumbed}
           onClick={toggleThumb}
         >
