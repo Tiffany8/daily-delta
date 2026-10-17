@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   description: "Three things that moved, most weekday mornings.",
   // iOS home screen (PRD §9.2): full screen, its own icon, no Safari chrome
   appleWebApp: { capable: true, title: "Diff", statusBarStyle: "default" },
-  icons: { apple: "/apple-touch-icon.png" },
+  icons: { apple: "/apple-touch-icon.png?v=3" }, // bump ?v with the art (see manifest.ts)
 };
 
 export const viewport: Viewport = {

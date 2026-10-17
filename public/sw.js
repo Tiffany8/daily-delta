@@ -6,7 +6,10 @@
 // count. An unread count is the stated failure mode of the whole project.
 
 const PAGES = "delta-pages-v1";
-const STATIC = "delta-static-v1";
+// v2: v1 also cached icons, which keep their names across versions — her
+// phone kept serving the first, faint icon to Add to Home Screen. Bumping
+// the name makes activate delete that cache.
+const STATIC = "delta-static-v2";
 const KEEP = 12; // ~10 editions plus /, /weekly
 
 self.addEventListener("install", () => self.skipWaiting());
@@ -57,8 +60,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
 
-  // hashed build assets never change — cache first
-  if (url.pathname.startsWith("/_next/static/") || /\.(woff2|png|svg)$/.test(url.pathname)) {
+  // Only content-hashed build output is safe to cache forever (fonts included —
+  // next/font emits them under /_next/static/media). Never public/ files like
+  // icons: their names don't change when they do.
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.open(STATIC).then(async (c) => {
         const hit = await c.match(req);
