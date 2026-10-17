@@ -103,7 +103,7 @@ export function NudgeButton({ signedIn }: { signedIn: boolean }) {
         <a href="/login">Sign in</a> first, then turn on the nudge.
       </p>
     );
-  if (state === "on") return <p className="nudge-on">The morning nudge is on.</p>;
+  if (state === "on") return <NudgeOn />;
   return (
     <>
       <button type="button" className="nudge-btn" onClick={turnOn} disabled={state === "working"}>
@@ -147,5 +147,28 @@ export function HomeScreenStep() {
         </p>
       </div>
     </div>
+  );
+}
+
+function NudgeOn() {
+  const [test, setTest] = useState("");
+  return (
+    <>
+      <p className="nudge-on">The morning nudge is on.</p>
+      <button
+        type="button"
+        className="nudge-test"
+        disabled={test === "sending"}
+        onClick={async () => {
+          setTest("sending");
+          const res = await fetch("/api/push/test", { method: "POST" }).catch(() => null);
+          const body = await res?.json().catch(() => ({}));
+          setTest(res?.ok ? "Sent — it should arrive in a few seconds." : `Didn't send: ${body?.outcome ?? body?.error ?? "network error"}`);
+        }}
+      >
+        {test === "sending" ? "Sending…" : "Send a test nudge"}
+      </button>
+      {test && test !== "sending" && <p className="nudge-note">{test}</p>}
+    </>
   );
 }

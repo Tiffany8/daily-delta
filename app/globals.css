@@ -1102,3 +1102,13 @@ button.theme-toggle {
   color: var(--body);
   text-decoration: none;
 }
+.nudge-test {
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+  font-family: var(--font-body), sans-serif;
+  font-size: 14px;
+  color: var(--body);
+  cursor: pointer;
+}
