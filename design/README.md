@@ -40,8 +40,10 @@ A drawn **D** beside a **git diff gutter** — one line removed (`−`, muted), 
 added (`+`, accent) — on Prise's construction: 1024 box, 224 radius, 40px
 strokes. Chosen 2026-10-16 over the original accent-dot D (kept as
 `icon-dot.svg`): Delta is about change, and a diff is how engineers see change.
-The `+` marks use `#c08a72`, a lighter tint of the accent, because `#80513d` is
-too dim for a thin stroke on `#1a1a2e`; the dot was solid enough not to need it.
+The gutter is drawn bold — 52px strokes, `−` in `#b4b4c6`, `+` in `#e3a283` (a
+light tint of the accent) — because the first version (40px, `#8a8a9c`/`#c08a72`)
+vanished on her phone: at home-screen size, under iOS dark/tinted icon dimming,
+only the white D survived. Check any redraw at 60px *and* dimmed.
 
 | File | Use |
 |---|---|

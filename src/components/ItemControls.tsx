@@ -87,7 +87,7 @@ export function ItemControls({ id, initial }: { id: string; initial: ItemState }
     const next = !done;
     setDone(next);
     setAsking(false);
-    setSaid(next ? "handled — won’t carry over" : "back in rotation");
+    setSaid(next ? "Done — won’t show up in Still open again" : "Undone — it can show up in Still open again");
     if (!(await post({ op: "done", id, on: next }))) {
       setDone(!next);
       setSaid("");
