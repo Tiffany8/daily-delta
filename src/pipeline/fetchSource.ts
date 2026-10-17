@@ -236,10 +236,63 @@ async function fetchYoutube(): Promise<FetchResult> {
   return { id: "youtube", status: anyOk ? 200 : 0, text: lines.join("\n").slice(0, MAX_CHARS) };
 }
 
+// ---- sitemap: per-post pages for sites without a feed ----
+// lastmod moves whenever a page is edited (Claude Corps: lastmod Oct 9,
+// published Jun 11), so it is only a cheap prefilter; the page's own
+// datePublished decides. Posts older than POST_WINDOW_DAYS are dropped.
+const LASTMOD_DAYS = 14;
+const POST_WINDOW_DAYS = 8; // a week, so Sunday sees the whole week
+const MAX_POSTS = 10;
+
+async function fetchSitemap(src: SourceDef): Promise<FetchResult> {
+  const { status, body } = await get(src.url);
+  if (status !== 200) return { id: src.id, status, text: "" };
+  const now = Date.now();
+  const recent = [...body.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*(?:<lastmod>([^<]+)<\/lastmod>)?/g)]
+    .map((m) => ({ loc: m[1].trim(), lastmod: Date.parse(m[2] ?? "") }))
+    .filter((u) => u.loc.startsWith(src.prefix ?? "\u0000") && now - u.lastmod < LASTMOD_DAYS * 86_400_000)
+    .sort((a, b) => b.lastmod - a.lastmod)
+    .slice(0, MAX_POSTS);
+
+  const posts = await Promise.all(
+    recent.map(async ({ loc }) => {
+      try {
+        const page = await get(loc);
+        if (page.status !== 200) return null;
+        const html = page.body;
+        const published = html.match(/"datePublished"\s*:\s*"([^"]+)"/)?.[1];
+        const ts = Date.parse(published ?? "");
+        if (!ts || now - ts > POST_WINDOW_DAYS * 86_400_000) return null;
+        const title =
+          html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ??
+          html.match(/<title>([^<]*)<\/title>/)?.[1]?.replace(/\s*\\\s*Anthropic\s*$/, "") ??
+          loc;
+        const desc = html.match(/<meta property="og:description" content="([^"]*)"/)?.[1] ?? "";
+        const text = cleanHtml(html).slice(0, 1500);
+        return `## ${decode(title)}\nURL: ${loc}\nPublished: ${new Date(ts).toISOString().slice(0, 10)}\n${decode(desc)}\n\n${text}`;
+      } catch {
+        return null;
+      }
+    })
+  );
+  // nothing recent is a quiet source, not a broken one
+  return { id: src.id, status: 200, text: posts.filter(Boolean).join("\n\n---\n\n").slice(0, MAX_CHARS) };
+}
+
+function decode(s: string): string {
+  return s
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+}
+
 // ---- entry point ----
 
 export async function fetchSource(src: SourceDef): Promise<FetchResult> {
   if (src.kind === "youtube") return fetchYoutube();
+  if (src.kind === "sitemap") return fetchSitemap(src);
   if (src.kind === "xai") {
     const { xSearch } = await import("./xsearch");
     const r = await xSearch();

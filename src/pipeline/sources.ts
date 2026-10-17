@@ -10,7 +10,8 @@ export type FetchKind =
   | "arxiv" // arXiv Atom API
   | "youtube" // channel /videos listing scrape
   | "bsky" // public Bluesky search JSON
-  | "xai"; // direct api.x.ai x_search — optional, skipped without XAI_API_KEY
+  | "xai" // direct api.x.ai x_search — optional, skipped without XAI_API_KEY
+  | "sitemap"; // sitemap.xml → recent pages under `prefix`, each fetched for title/date/text
 
 export type SourceClass =
   | "lab"
@@ -30,6 +31,8 @@ export interface SourceDef {
   class: SourceClass;
   /** skip the extract model — the fetcher already produces structured candidate lines */
   structured?: boolean;
+  /** sitemap only: the URL prefix whose pages count as posts */
+  prefix?: string;
 }
 
 export const SOURCES: SourceDef[] = [
@@ -48,8 +51,12 @@ export const SOURCES: SourceDef[] = [
   { id: "thezvi", name: "The Zvi", url: "https://thezvi.substack.com/feed", kind: "rss", tier: 1, class: "practitioner" },
 
   // ---- Tier 1 — labs and vendors ----
-  { id: "anthropic-news", name: "Anthropic news", url: "https://www.anthropic.com/news", kind: "html", tier: 1, class: "lab" },
-  { id: "anthropic-engineering", name: "Anthropic engineering", url: "https://www.anthropic.com/engineering", kind: "html", tier: 1, class: "lab" },
+  // No RSS exists for either. The /news and /engineering index pages gave
+  // titles only, under one URL, undated — so posts could never be cited
+  // individually (a run_log standing issue, 2026-10-16). The sitemap lists
+  // every post's own URL; each recent one is fetched for its real date.
+  { id: "anthropic-news", name: "Anthropic news", url: "https://www.anthropic.com/sitemap.xml", kind: "sitemap", prefix: "https://www.anthropic.com/news/", tier: 1, class: "lab" },
+  { id: "anthropic-engineering", name: "Anthropic engineering", url: "https://www.anthropic.com/sitemap.xml", kind: "sitemap", prefix: "https://www.anthropic.com/engineering/", tier: 1, class: "lab" },
   { id: "claude-platform-notes", name: "Claude Platform release notes", url: "https://platform.claude.com/docs/en/release-notes/overview", kind: "html", tier: 1, class: "lab" },
   { id: "claude-code-changelog", name: "Claude Code changelog", url: "https://code.claude.com/docs/en/changelog", kind: "html", tier: 1, class: "lab" },
   { id: "openai-blog", name: "OpenAI blog", url: "https://openai.com/blog/rss.xml", kind: "rss", tier: 1, class: "lab" },

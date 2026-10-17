@@ -40,8 +40,8 @@ Eleven practitioners, up from four. Willison, Husain and Karpathy alone were too
 
 | Source | Fetch | Notes |
 |---|---|---|
-| Anthropic news | `https://www.anthropic.com/news` (HTML, 200) | No RSS exists — `/rss.xml`, `/news/rss.xml`, `/engineering/rss.xml` all 404. Scrape. Filter to product/model/dev-facing. |
-| Anthropic engineering | `https://www.anthropic.com/engineering` (HTML, 200) | Scrape. Almost always digest-worthy. |
+| Anthropic news | `https://www.anthropic.com/sitemap.xml` → `/news/*` posts | No RSS exists — `/rss.xml`, `/news/rss.xml`, `/engineering/rss.xml` all 404. The index page gave titles only under one URL; since 2026-10-16 each recent post is fetched from the sitemap with its own URL and `datePublished` (sitemap `lastmod` moves on edits, so it only prefilters). Filter to product/model/dev-facing. |
+| Anthropic engineering | `https://www.anthropic.com/sitemap.xml` → `/engineering/*` posts | Same mechanism; posts now arrive dated. Almost always digest-worthy. |
 | Claude Platform release notes | `https://platform.claude.com/docs/en/release-notes/overview` | Highest-signal source for "what do I have to change." |
 | Claude Code changelog | `https://code.claude.com/docs/en/changelog` | Surface only: new commands, settings, permission/caching/cost changes, breaking changes. |
 | Model "what's new" pages | `https://platform.claude.com/docs/en/models/<model>/whats-new-<model>` | Fetch on any model launch. The migration checklist is a ready-made `change` action. |
