@@ -9,7 +9,8 @@
     "validate": "tsx scripts/import-fixtures.ts --dry-run",
     "import": "tsx scripts/import-fixtures.ts",
     "seed:docs": "tsx scripts/seed-docs.ts",
-    "pipeline": "tsx scripts/run-pipeline.ts"
+    "pipeline": "tsx scripts/run-pipeline.ts",
+    "backfill:concepts": "tsx scripts/backfill-concepts.ts"
   },
   "dependencies": {
     "ai": "^5.0.261",

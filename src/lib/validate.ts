@@ -155,6 +155,10 @@ export function validateDigest(
       }
     }
     if (typeof it?.quiz_worthy !== "boolean") warn(`${label}: missing "quiz_worthy"`);
+    // skills map (2026-10-16): a warning, not an error — a missing concept
+    // costs the map one data point, never a run
+    if (it?.quiz_worthy === true && (typeof it?.concept !== "string" || !it.concept.trim()) && (it?.carry_count ?? 0) === 0)
+      warn(`${label}: quiz_worthy item has no "concept" — the skills map can't track it`);
     if (typeof it?.first_seen !== "string" || !it.first_seen) err(`${label}: missing "first_seen"`);
     if (typeof it?.carry_count !== "number") err(`${label}: missing "carry_count"`);
     if (!MASTERY.includes(it?.mastery)) err(`${label}: mastery ${JSON.stringify(it?.mastery)} not in {${MASTERY.join(", ")}}`);

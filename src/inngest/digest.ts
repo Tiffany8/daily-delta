@@ -136,7 +136,7 @@ function makeDigestFunction(kind: DigestKind) {
         for (let attempt = 1; attempt <= 3 && !merged; attempt++) {
           const call = await step.run(`extras-attempt-${attempt}`, () => extrasAttempt(exCtx, exMessages));
           selection.costUsd += call.costUsd;
-          const ev = evaluateExtrasReply(selection.digest, call.text); // deterministic
+          const ev = evaluateExtrasReply(selection.digest, call.text, exCtx.reviewIds); // deterministic
           if (ev.digest) {
             merged = ev.digest;
             selection.warnings.push(...ev.warnings);

@@ -97,7 +97,10 @@ function ItemBlock({
   return (
     <article className="item" id={item.id}>
       <div className="item-tags">
-        <span className={`tag-chip tag-${item.tag}`}>{item.tag}</span>
+        {/* tap a tag: every recent item with it (archive, filtered) */}
+        <a className={`tag-chip tag-${item.tag}`} href={`/archive?tag=${item.tag}`} title={`All ${item.tag} items`}>
+          {item.tag}
+        </a>
         <span className="item-topic">{item.topic}</span>
         {state && !inStillOpen && <DoneButton id={item.id} initial={state} />}
       </div>
@@ -356,6 +359,7 @@ export function Edition({
           <a href="/archive">Archive</a>
           {!states && <a href="/login">Sign in</a>}
           <a href="/welcome">Nudge</a>
+          {states && <a href="/admin">Admin</a>}
           <ThemeToggle />
         </p>
       </footer>

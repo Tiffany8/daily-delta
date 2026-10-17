@@ -4,6 +4,7 @@
 // fed back with the error text for up to two retries (PRD §6.1).
 
 import { RUN_LOG_SPEC, runLogWarnings, standingIssues } from "../lib/runlog";
+import { quizReviewPool, selectSkillsSection } from "../lib/skills";
 import { pool } from "../lib/db";
 import { validateDigest } from "../lib/validate";
 import type { Digest, DigestKind } from "../lib/digest";
@@ -162,6 +163,7 @@ const SCHEMA_SPEC = `## Exact output schema (v1.1 — every field name and shape
   "action": { "kind": "none" },
   "diagram": null,                  // or, daily only: { "alt": "…", "caption": "…", "svg": "<svg viewBox=…>…</svg>" } on at most ONE item
   "quiz_worthy": false,
+  "concept": null,                  // when quiz_worthy: the idea it teaches, 1–4 lowercase words ("prompt caching"); reuse an existing skills-map name when it's the same idea
   "first_seen": "<digest id>", "carry_count": 0, "mastery": "unseen"
 }
 
@@ -242,13 +244,14 @@ export async function buildSelectContext(opts: {
   results: SourceResult[];
   carriedIds: string[];
 }): Promise<SelectContext> {
-  const [docs, recent, thumbsJson, existingIds, held, exploring] = await Promise.all([
+  const [docs, recent, thumbsJson, existingIds, held, exploring, skills] = await Promise.all([
     loadDocs(),
     recentDigests(),
     thumbs(),
     usedItemIds(),
     opts.kind === "weekly" ? heldThisWeek(opts.date) : Promise.resolve([]),
     isExplorationRun(opts.kind, opts.date),
+    selectSkillsSection(),
   ]);
   const thumbsSection = exploring
     ? "Withheld this run — this is an exploration run (§8.0b). Choose every item on the two axes alone; there is no thumb signal to rank by. In run_log, say this was an exploration run."
@@ -310,6 +313,7 @@ Mechanical requirements (the validator enforces these):
 - Item ids are kebab-case, stable, and must be NEW — never reuse an id from a previous edition. Already used: pick different ids than these if covering a related story: ${
     [...existingIds].slice(0, 200).join(", ") || "(none)"
   }.
+- Every quiz_worthy item needs "concept" (1–4 lowercase words). Reuse an existing skills-map name when the item teaches the same idea; otherwise name it fresh. Non-quiz-worthy items: "concept": null.
 - Every URL you cite must be copied verbatim from the candidate bundle below.
 - Every sources[] entry needs "date" (YYYY-MM-DD) — copy the candidate's date. Never invent one; if a candidate shows no date, cite a dated source for the same story or pick a different candidate.
 - "run_log": the structured object in the schema — counts, not lists. Every new item appears in "primers"; name the exploration pick if there was one; list at most 6 notable declines and count the rest in "dupes_skipped". Carry forward a standing issue only if it is still true today.${
@@ -322,6 +326,10 @@ ${heldSection}
 ## The last 8 editions (do not repeat these stories — held-for-Sunday entries above are the one exception)
 
 ${recent}
+
+## Skills map (what she has seen, acted on, and proven)
+
+${skills}
 
 ## Thumbs (ranking signal only — never exclusionary)
 
@@ -417,10 +425,14 @@ Exactly 5 quiz questions. "mc" returns "correct" (the right answer, a string) an
 export interface ExtrasContext {
   system: string;
   initialUser: string;
+  /** earlier items the quiz may ask about for spaced review (skills map) */
+  reviewIds: string[];
 }
 
 export async function buildExtrasContext(digest: Digest): Promise<ExtrasContext> {
   const docs = await loadDocs();
+  // spaced review (skills map): earlier items whose concepts need checking
+  const review = await quizReviewPool(digest.items.map((i) => i.id));
   // the pipeline prompt carries the weekly diagram/quiz/task rules; SOURCES.md
   // is selection-time material and stays out of this call
   const system = `${docs.prompt}
@@ -449,16 +461,18 @@ Return ONE JSON object matching the schema below — no prose, no code fences.
 ${EXTRAS_SCHEMA}
 
 Mechanical requirements (the validator enforces these):
-- Exactly 5 quiz questions; every "item" and every task "verifies" entry is one of these item ids: ${digest.items
+- Exactly 5 quiz questions; every "item" is one of these item ids: ${digest.items
     .map((i) => i.id)
-    .join(", ")}
+    .join(", ")}${review.itemIds.length ? ` — or, for at most two review questions, one of the skills-map ids: ${review.itemIds.join(", ")}` : ""}
+- Every task "verifies" entry is one of this week's item ids.
 - diagram.mode is the honest pick per the prompt — a forced "week" diagram is worse than a clean "concept" one.
 
+${review.section}
 ## The digest (first pass output)
 
 ${JSON.stringify(compact, null, 1)}`;
 
-  return { system, initialUser };
+  return { system, initialUser, reviewIds: review.itemIds };
 }
 
 /** One extras model call — its own durable step in the Inngest function. */
@@ -469,7 +483,7 @@ export async function extrasAttempt(ctx: ExtrasContext, messages: ChatMessage[])
 /** Deterministic: parse + place mc answers + merge + full weekly validation.
  *  Safe outside a step. The model returns correct + distractors (Patch 2 —
  *  position bias); the stored shape stays options/answer, placed here. */
-export function evaluateExtrasReply(digest: Digest, text: string): Evaluation {
+export function evaluateExtrasReply(digest: Digest, text: string, reviewIds: string[] = []): Evaluation {
   try {
     const extras = parseJson(text);
     const shapeErrors = quizShapeErrors(extras.quiz);
@@ -483,10 +497,14 @@ export function evaluateExtrasReply(digest: Digest, text: string): Evaluation {
     const v = validateDigest(merged, "weekly");
     const errors = [...v.errors];
     const ids = new Set(digest.items.map((i) => i.id));
+    const review = new Set(reviewIds);
+    let reviewUsed = 0;
     (Array.isArray(extras.quiz) ? extras.quiz : []).forEach((q: any, i: number) => {
-      if (typeof q?.item === "string" && q.item && !ids.has(q.item))
-        errors.push(`quiz[${i}].item "${q.item}" is not an item id in this digest`);
+      if (typeof q?.item !== "string" || !q.item || ids.has(q.item)) return;
+      if (review.has(q.item)) reviewUsed++;
+      else errors.push(`quiz[${i}].item "${q.item}" is not an item id in this digest or the skills-map review list`);
     });
+    if (reviewUsed > 2) errors.push(`${reviewUsed} quiz questions use review items — at most two (the rest come from this week)`);
     return { digest: errors.length ? null : (merged as Digest), errors, warnings: v.warnings };
   } catch (e) {
     return { digest: null, errors: [`reply was not parseable JSON: ${String(e).slice(0, 200)}`], warnings: [] };
@@ -529,7 +547,7 @@ export async function selectAndWrite(opts: {
   for (let attempt = 1; attempt <= 3; attempt++) {
     const call = await extrasAttempt(exCtx, exMessages);
     costUsd += call.costUsd;
-    const ev = evaluateExtrasReply(selection.digest, call.text);
+    const ev = evaluateExtrasReply(selection.digest, call.text, exCtx.reviewIds);
     if (ev.digest)
       return {
         digest: ev.digest,

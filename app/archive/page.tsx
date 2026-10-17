@@ -27,8 +27,16 @@ function weekLabel(monday: string, thisMonday: string): string {
   return `Week of ${WEEK_FMT.format(new Date(`${monday}T00:00:00Z`))}`;
 }
 
-export default async function ArchivePage() {
-  const [items, editable] = await Promise.all([getArchiveItems(), isSignedIn()]);
+// Filtered by tag via ?tag= — reached by tapping a tag chip on any item (her
+// idea, 2026-10-16: "show me all the shifts"). Same list rules as the plain
+// archive: expired and removed stay hidden, kept items stay.
+const TAGS = ["shift", "lesson", "technique", "debate", "landscape"] as const;
+
+export default async function ArchivePage({ searchParams }: { searchParams: Promise<{ tag?: string }> }) {
+  const { tag: rawTag } = await searchParams;
+  const tag = TAGS.find((t) => t === rawTag) ?? null;
+  const [all, editable] = await Promise.all([getArchiveItems(), isSignedIn()]);
+  const items = tag ? all.filter((it) => it.tag === tag) : all;
 
   const thisMonday = mondayOf(new Date().toISOString().slice(0, 10));
   const weeks: { label: string; rows: ArchiveItem[] }[] = [];
@@ -44,11 +52,22 @@ export default async function ArchivePage() {
       <a className="back-link" href="/">
         ‹&nbsp; Today
       </a>
-      <h1 className="page-title">Archive</h1>
+      <h1 className="page-title">{tag ? <>Archive · <span className={`title-tag tag-text-${tag}`}>{tag}</span></> : "Archive"}</h1>
       {/* no kept count here — the Kept screen is the only place one appears (§8.1) */}
       <p className="meta-line">
-        {items.length} item{items.length === 1 ? "" : "s"} · <a href="/kept">Kept</a>
+        {items.length} item{items.length === 1 ? "" : "s"} · <a href="/kept">Kept</a> · <a href="/skills">Skills</a>
       </p>
+      <nav className="tag-filter" aria-label="Filter by tag">
+        <a href="/archive" className={tag ? "" : "on"} aria-current={tag ? undefined : "page"}>
+          all
+        </a>
+        {TAGS.map((t) => (
+          <a key={t} href={`/archive?tag=${t}`} className={tag === t ? "on" : ""} aria-current={tag === t ? "page" : undefined}>
+            <span className={`dot dot-${t}`} />
+            {t}
+          </a>
+        ))}
+      </nav>
 
       <div className="archive-list">
         {weeks.map((week) => (
@@ -70,7 +89,7 @@ export default async function ArchivePage() {
         ))}
         {items.length === 0 && (
           <div className="quiet">
-            <h2>Nothing here yet.</h2>
+            <h2>{tag ? `No ${tag} items in the last 60 days.` : "Nothing here yet."}</h2>
             <p>Items land in the archive as editions arrive, and clear themselves after 60 days.</p>
           </div>
         )}

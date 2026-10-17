@@ -1158,3 +1158,108 @@ button.theme-toggle {
   color: var(--muted);
   cursor: pointer;
 }
+
+/* --- skills map view --- */
+.skill-topic { margin-top: 18px; }
+.skill-row { border-bottom: 1px solid var(--rule); }
+.skill-row > summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 11px 0;
+  align-items: baseline;
+}
+.skill-row > summary::-webkit-details-marker { display: none; }
+.skill-state {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.skill-state.verified { color: var(--accent); }
+.skill-state.missed { color: var(--ink); text-decoration: underline dotted; text-underline-offset: 3px; }
+.skill-name { font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+.skill-when {
+  grid-column: 2;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+.skill-when:empty { display: none; }
+.skill-items { margin: 0 0 12px 5.6rem; padding-left: 10px; display: flex; flex-direction: column; gap: 6px; }
+.skill-items li { font-size: 13px; line-height: 1.4; }
+.skill-items a { color: var(--body); text-decoration: none; border-bottom: 1px solid var(--rule); }
+
+/* --- admin (BUILD step 8) — a tool, so denser and plainer than the reader --- */
+.admin-section { margin-top: 26px; display: flex; flex-direction: column; gap: 10px; }
+.admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px; }
+.admin-stat { padding: 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--card); display: flex; flex-direction: column; gap: 3px; }
+.stat-kind, .run-status, .doc-key {
+  font-family: var(--font-mono), monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.stat-main { font-size: 15px; color: var(--ink); font-weight: 500; }
+.stat-sub, .run-meta, .run-when, .doc-drift { font-family: var(--font-mono), monospace; font-size: 10.5px; color: var(--muted); }
+.admin-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.run-btn { display: flex; flex-direction: column; gap: 4px; }
+.run-btn button, .doc-buttons button {
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 5px;
+  background: var(--card); color: var(--accent); font-family: var(--font-body), sans-serif; font-size: 13px; cursor: pointer;
+}
+.doc-buttons button[type="submit"]:not(.secondary) { background: var(--accent); color: var(--bg); }
+.admin-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.admin-note code { font-family: var(--font-mono), monospace; font-size: 11.5px; }
+.run-row, .doc-row { border-bottom: 1px solid var(--rule); }
+.run-row > summary, .doc-row > summary {
+  list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: baseline; padding: 10px 0; flex-wrap: wrap;
+}
+.run-row > summary::-webkit-details-marker, .doc-row > summary::-webkit-details-marker { display: none; }
+.run-status { min-width: 3.6rem; }
+.run-status.ok, .run-status.quiet { color: var(--accent); }
+.run-status.failed { color: var(--ink); text-decoration: underline; }
+.run-when { flex: 1; color: var(--body); }
+.run-body { padding: 0 0 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.run-body p { margin: 0; }
+.run-body a { color: var(--accent); }
+.run-notes, .run-error {
+  margin: 0; padding: 10px; background: var(--subtle); border-radius: 5px; white-space: pre-wrap; word-break: break-word;
+  font-family: var(--font-mono), monospace; font-size: 10.5px; line-height: 1.55; color: var(--body); max-height: 22rem; overflow: auto;
+}
+.run-error { border-left: 2px solid var(--ink); }
+.doc-key { min-width: 4.6rem; color: var(--ink); }
+.doc-drift { flex: 1; }
+.doc-drift.drift { color: var(--accent); }
+.doc-form { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; }
+.doc-form textarea {
+  width: 100%; padding: 10px; border: 1px solid var(--rule); border-radius: 5px; background: var(--card); color: var(--ink);
+  font-family: var(--font-mono), monospace; font-size: 12px; line-height: 1.5; resize: vertical;
+}
+.doc-buttons { display: flex; gap: 8px; }
+
+/* --- archive tag filter (tap a tag chip anywhere → here) --- */
+a.tag-chip { text-decoration: none; }
+.tag-filter { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-filter a {
+  min-height: 32px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--body);
+  text-decoration: none;
+}
+.tag-filter a .dot { width: 5px; height: 5px; border-radius: 50%; }
+.tag-filter a.on { border-color: var(--ink); color: var(--ink); background: var(--card); }
+.title-tag { text-transform: lowercase; }
+/* the Keep/Remove buttons sit behind the row; until a swipe starts they're
+   hidden, or their edges peek out between rows as stray hairlines */
+.swipe:not(.open) .swipe-actions { visibility: hidden; }

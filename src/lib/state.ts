@@ -1,4 +1,5 @@
 import { pool } from "./db";
+import { recordConceptResult } from "./skills";
 
 // item_state reads and writes for the reader (PRD §8, §8.0a, §8.1, §9.4).
 // Rows are created by the pipeline when an item first publishes; the reader
@@ -123,19 +124,26 @@ export async function applyOp(op: Op): Promise<number> {
          where item_id = $1 and kept`,
         [op.id, op.note]
       );
-    case "quiz":
+    case "quiz": {
       // §9.4: correct → verified; wrong → back to seen, which returns it to
-      // carry-forward. No score is kept anywhere — only the item's state.
-      return q(
+      // carry-forward. No score is kept anywhere — only the item's state and
+      // its concept's review schedule (skills map).
+      const n = await q(
         `update item_state set mastery = $2, updated_at = now() where item_id = $1`,
         [op.id, op.correct ? "verified" : "seen"]
       );
-    case "task":
+      await recordConceptResult([op.id], op.correct);
+      return n;
+    }
+    case "task": {
       // the weekly task's verifies[] (§4.6, §8): doing it verifies its items
-      return q(
+      const n = await q(
         `update item_state set mastery = 'verified', updated_at = now() where item_id = any($1::text[])`,
         [op.ids]
       );
+      await recordConceptResult(op.ids, true);
+      return n;
+    }
     case "remove":
       // not a delete — the item stays in its edition (§8.1)
       return q(

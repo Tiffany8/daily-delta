@@ -4,6 +4,7 @@
 
 import { pool } from "../lib/db";
 import type { Digest } from "../lib/digest";
+import { linkConcept } from "../lib/skills";
 
 export async function startRun(kind: string): Promise<string> {
   const { rows } = await pool.query(`insert into runs (kind) values ($1) returning id`, [kind]);
@@ -33,6 +34,9 @@ export async function persistDigest(opts: {
          on conflict (item_id) do nothing`,
         [it.id, digest.id, digest.date]
       );
+      // skills map: the concept this item teaches (quiz-worthy items only)
+      if (it.quiz_worthy && typeof it.concept === "string" && it.concept.trim())
+        await linkConcept(client, it.id, it.concept, it.topic ?? null);
     }
     if (opts.carriedIds.length) {
       await client.query(

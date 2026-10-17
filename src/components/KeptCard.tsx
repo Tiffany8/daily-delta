@@ -42,7 +42,9 @@ export function KeptCard({
   return (
     <div className="kept-card">
       <div className="kept-head">
-        <span className={`tag-chip tag-${tag}`}>{tag}</span>
+        <a className={`tag-chip tag-${tag}`} href={`/archive?tag=${tag}`}>
+          {tag}
+        </a>
         <span className="kept-date">{date}</span>
         {editable && (
           <button type="button" className="unkeep" aria-label="Remove from kept" onClick={unkeep}>

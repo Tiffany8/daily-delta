@@ -69,7 +69,7 @@ export function ArchiveRow({
 
   return (
     <div
-      className="swipe"
+      className={`swipe${dx > 0 ? " open" : ""}`}
       onPointerDown={(e) => {
         drag.current = { x: e.clientX, y: e.clientY, base: dx, moved: false };
       }}

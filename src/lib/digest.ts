@@ -66,6 +66,8 @@ export interface Item {
   action: Action;
   diagram: ItemDiagram | null; // weekly: always null; daily: at most one item carries one (§4.1)
   quiz_worthy: boolean;
+  /** the canonical concept a quiz-worthy item teaches — the skills map's unit (2026-10-16) */
+  concept?: string | null;
   first_seen: string;
   carry_count: number;
   mastery: "unseen" | "seen" | "acted" | "verified";
