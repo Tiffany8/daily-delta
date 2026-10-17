@@ -56,6 +56,8 @@ only the white D survived. Check any redraw at 60px *and* dimmed.
 iOS ignores SVG for home-screen icons — step 6 exports PNGs into `public/`:
 `apple-touch-icon.png` (180, from the full-bleed maskable art, since iOS rounds
 the corners itself), `icon-192.png`, `icon-512.png`, `icon-maskable.png` (1024).
+The manifest lists PNGs only: `/icon.svg` belongs to Next's `app/icon.svg`
+favicon convention, and an SVG manifest icon made iOS fall back to a letter tile.
 
 Manifest for step 6:
 
