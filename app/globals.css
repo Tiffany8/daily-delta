@@ -1382,3 +1382,26 @@ p.sources a {
   .how-svg.how-wide { display: block; }
   .how .how-p, .how .how-lede { max-width: 46rem; }
 }
+
+/* --- editions on laptops: reading column + rail (her call, 2026-10-16) --- */
+.edition-grid { display: block; }
+@media (min-width: 1100px) {
+  .frame.edition { max-width: 68rem; }
+  .edition .head-rule, .edition header { max-width: none; }
+  .edition-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 40rem) minmax(18rem, 1fr);
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+  .edition-rail {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-top: 6px;
+  }
+  .edition-rail > section:first-child, .edition-rail > .carried:first-child { padding-top: 16px; }
+  .edition-rail .section { padding: 16px 0 14px; }
+}

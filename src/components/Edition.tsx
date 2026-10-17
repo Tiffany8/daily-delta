@@ -304,7 +304,7 @@ export function Edition({
       ];
 
   return (
-    <div className="frame">
+    <div className="frame edition">
       <header>
         <div className="masthead">
           <span className="wordmark">{isWeekly ? "Diff · Weekly" : "Diff"}</span>
@@ -322,70 +322,78 @@ export function Edition({
         <div className="head-rule" />
       </header>
 
-      {!isWeekly && fresh.length === 0 && <QuietDay />}
-      <main>
-        {(isWeekly ? items : fresh).map((it) => (
-          <ItemBlock key={it.id} item={it} weekly={isWeekly} state={states?.[it.id]} />
-        ))}
-      </main>
-
-      {/* items first, then the synthesis of them — diagram, quiz, task (PRD §4.6 order) */}
-      {isWeekly && <Weekly digest={digest} interactive={!!states} />}
-
-      {(digest.shipped ?? []).length > 0 && (
-        <section className="section">
-          <span className="section-label">Also shipped</span>
-          <ul className="shipped-list">
-            {digest.shipped.map((s, i) => (
-              <li key={i} className="shipped-line">
-                {inline(unlist(s.line))}
-              </li>
+      {/* Laptops get two columns (her call): the items keep a reading-width
+          column, and what surrounds them — Still open, Also shipped, Held,
+          the run note — moves to a rail. Phones stack the same order. */}
+      <div className="edition-grid">
+        <div className="edition-main">
+          {!isWeekly && fresh.length === 0 && <QuietDay />}
+          <main>
+            {(isWeekly ? items : fresh).map((it) => (
+              <ItemBlock key={it.id} item={it} weekly={isWeekly} state={states?.[it.id]} />
             ))}
-          </ul>
-        </section>
-      )}
+          </main>
 
-      {(digest.held ?? []).length > 0 && (
-        <section className="section">
-          {/* a weekly's held items lost the 3–4-slot contest and wait for next week (§4.6);
-              a daily's are long-form deferred to Sunday (§4.5) */}
-          <span className="section-label">{isWeekly ? "Held for next week" : "Held for Sunday"}</span>
-          {digest.held.map((h) => (
-            <p key={h.id} className="held-line">
-              {inline(h.note)}
-            </p>
-          ))}
-        </section>
-      )}
+          {/* items first, then the synthesis of them — diagram, quiz, task (PRD §4.6 order) */}
+          {isWeekly && <Weekly digest={digest} interactive={!!states} />}
+        </div>
+        <aside className="edition-rail">
+          {!isWeekly && carried.length > 0 && (
+            <section className="carried">
+              <span className="section-label">
+                Still open · <StillOpenCount initial={carried.length} />
+              </span>
+              {/* each row opens in place to the full item — the digest carries the
+                  whole item, and a title alone can't be read or followed (design/
+                  today-light.html draws these as links) */}
+              {carried.map((it) => (
+                <details key={it.id} className="carried-item">
+                  <summary className="carried-row">
+                    <span className={`dot dot-${it.tag}`} />
+                    <span className="headline">{it.headline}</span>
+                    <span className="carry-n">×{it.carry_count}</span>
+                    {states?.[it.id] && <StillOpenDone id={it.id} />}
+                  </summary>
+                  <ItemBlock item={it} weekly={false} state={states?.[it.id]} inStillOpen />
+                </details>
+              ))}
+            </section>
+          )}
 
-      {!isWeekly && carried.length > 0 && (
-        <section className="carried">
-          <span className="section-label">
-            Still open · <StillOpenCount initial={carried.length} />
-          </span>
-          {/* each row opens in place to the full item — the digest carries the
-              whole item, and a title alone can't be read or followed (design/
-              today-light.html draws these as links) */}
-          {carried.map((it) => (
-            <details key={it.id} className="carried-item">
-              <summary className="carried-row">
-                <span className={`dot dot-${it.tag}`} />
-                <span className="headline">{it.headline}</span>
-                <span className="carry-n">×{it.carry_count}</span>
-                {states?.[it.id] && <StillOpenDone id={it.id} />}
-              </summary>
-              <ItemBlock item={it} weekly={false} state={states?.[it.id]} inStillOpen />
-            </details>
-          ))}
-        </section>
-      )}
+          {(digest.shipped ?? []).length > 0 && (
+            <section className="section">
+              <span className="section-label">Also shipped</span>
+              <ul className="shipped-list">
+                {digest.shipped.map((s, i) => (
+                  <li key={i} className="shipped-line">
+                    {inline(unlist(s.line))}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-      {digest.footer_note && (
-        <section className="section" style={{ borderBottom: "none" }}>
-          <span className="section-label">Run note</span>
-          <p className="run-note">{inline(digest.footer_note)}</p>
-        </section>
-      )}
+          {(digest.held ?? []).length > 0 && (
+            <section className="section">
+              {/* a weekly's held items lost the 3–4-slot contest and wait for next week (§4.6);
+                  a daily's are long-form deferred to Sunday (§4.5) */}
+              <span className="section-label">{isWeekly ? "Saved for next week" : "Saved for Sunday"}</span>
+              {digest.held.map((h) => (
+                <p key={h.id} className="held-line">
+                  {inline(h.note)}
+                </p>
+              ))}
+            </section>
+          )}
+
+          {digest.footer_note && (
+            <section className="section" style={{ borderBottom: "none" }}>
+              <span className="section-label">Run note</span>
+              <p className="run-note">{inline(digest.footer_note)}</p>
+            </section>
+          )}
+        </aside>
+      </div>
 
       {!preview && <footer className="page-footer">
         <p className="note nav-links">
