@@ -1,4 +1,4 @@
-# PRD — Delta v2
+# PRD — Diff (née Delta) v2
 
 **Status:** ready to build
 **Owner:** Tiffany
@@ -452,6 +452,8 @@ One push per edition, around 6:30am Eastern. Body is the top headline. Tapping o
 - Quiz: multiple-choice graded client-side against the stored answer. **Short answers get a model call** with the source material in context, and the grading explains *why*, not just right/wrong. Correct → the underlying item goes `verified`. Wrong → back to `seen`, which returns it to carry-forward. This is the one place the reader talks to a model, and it needs a small authenticated API route.
 
 ### 9.5 Design
+
+**Name: Diff** (renamed from Delta 2026-10-16, her call, alongside the new icon — a D beside a git diff gutter, `design/icons/icon.svg`). Masthead `Diff` on dailies, `Diff · Weekly` on Sundays; the home-screen app is named `Diff`. Infra names stay — repo, Vercel project `daily-delta`, digest ids, the Inngest app id, the fetcher's User-Agent — the same rule as the earlier Daily Delta → Delta rename. Where older text below says "Delta", read "Diff".
 
 **Do not port v1's visual styling.** v1 used IBM Plex on cool slate and teal — a generic developer-tool palette that has nothing to do with Tiffany's own work. v2 uses the DotTif **Scientific Clarity** palette: the brand guide reserves the warm Lab Notebook variant for editorial and blog content and excludes it from product UI, so Delta reads as a sibling product (Prise, Sis, Stashed, Capsule), not a blog page.
 

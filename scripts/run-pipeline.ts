@@ -14,6 +14,7 @@ import { sourceHealthNote } from "../src/pipeline/health";
 import { enrichThumbnails } from "../src/pipeline/enrich";
 import { startRun, persistDigest, closeRun, contentCounts } from "../src/pipeline/persist";
 import { validateDigest } from "../src/lib/validate";
+import { notifyEdition } from "../src/lib/push";
 import { EXTRACT_MODEL, SELECT_MODEL } from "../src/pipeline/model";
 import type { Digest, DigestKind, Item } from "../src/lib/digest";
 
@@ -85,6 +86,10 @@ async function main() {
     console.log("\n(dry run — nothing written)");
   } else {
     await persistDigest({ runId, digest, carriedIds: carried.map((i) => i.id) });
+    const pushNote = await notifyEdition({
+      kind,
+      headline: digest.items.find((i) => (i.carry_count ?? 0) === 0)?.headline ?? null,
+    });
     await closeRun({
       runId,
       status: selection.digest.items.length === 0 ? "quiet" : "ok",
@@ -92,7 +97,7 @@ async function main() {
       models: { extract: EXTRACT_MODEL, select: SELECT_MODEL },
       sourcesOk,
       sourcesBad,
-      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}\n${selection.thumbsNote ?? ""}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
+      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}\n${selection.thumbsNote ?? ""}\n${pushNote}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
     });
     console.log(`persisted ${digestId} (${digest.items.length} items, ${(digest.shipped ?? []).length} shipped)`);
   }

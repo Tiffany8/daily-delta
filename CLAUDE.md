@@ -1,4 +1,4 @@
-# Delta v2 — standing instructions
+# Diff (née Delta) v2 — standing instructions
 
 A personal AI/engineering digest for one reader. A scheduled pipeline writes one JSON digest per weekday; a PWA renders it. Built after v1 shipped and ran two weeks as a Cowork scheduled task, then failed on reliability.
 

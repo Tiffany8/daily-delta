@@ -1,7 +1,11 @@
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- maskable: full-bleed ground; the art already sits inside the centre 80% safe zone -->
   <rect width="1024" height="1024" fill="#1a1a2e"/>
-  <line x1="410" y1="300" x2="410" y2="724" stroke="#ffffff" stroke-width="32" stroke-linecap="round"/>
-  <path d="M410 300 L563 300 Q740 300 740 512 Q740 724 563 724 L410 724"
-        fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="575" cy="512" r="71" fill="#80513d"/>
+  <!-- the D, its stem moved right to make room for the gutter -->
+  <path d="M432 224 L580 224 Q820 224 820 512 Q820 800 580 800 L432 800" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="432" y1="224" x2="432" y2="800" stroke="#ffffff" stroke-width="40" stroke-linecap="round"/>
+  <!-- a git diff gutter: one line removed (muted), two added (accent, lifted from #80513d to read on the dark ground) -->
+  <path d="M232 352 H312" stroke="#8a8a9c" stroke-width="40" stroke-linecap="round"/>
+  <path d="M232 512 H312 M272 472 V552" stroke="#c08a72" stroke-width="40" stroke-linecap="round"/>
+  <path d="M232 672 H312 M272 632 V712" stroke="#c08a72" stroke-width="40" stroke-linecap="round"/>
 </svg>

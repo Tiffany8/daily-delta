@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { RegisterSW } from "@/components/Pwa";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -32,8 +33,18 @@ const mono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Delta",
+  title: "Diff",
   description: "Three things that moved, most weekday mornings.",
+  // iOS home screen (PRD §9.2): full screen, its own icon, no Safari chrome
+  appleWebApp: { capable: true, title: "Diff", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d1117" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -51,7 +62,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <RegisterSW />
+      </body>
     </html>
   );
 }

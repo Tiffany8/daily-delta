@@ -1,4 +1,5 @@
 import { Edition } from "@/components/Edition";
+import { FirstRun } from "@/components/Pwa";
 import { statesForEdition } from "@/lib/state";
 import { getLatestDaily, getAdjacent } from "@/lib/queries";
 
@@ -18,5 +19,10 @@ export default async function TodayPage() {
     getAdjacent(row.date, row.id),
     statesForEdition((row.data.items ?? []).map((it) => it.id)),
   ]);
-  return <Edition digest={row.data} number={row.number} prev={prev} next={next} states={states} />;
+  return (
+    <>
+      <FirstRun />
+      <Edition digest={row.data} number={row.number} prev={prev} next={next} states={states} />
+    </>
+  );
 }

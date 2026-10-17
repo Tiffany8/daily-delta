@@ -256,7 +256,7 @@ export function Edition({
     <div className="frame">
       <header>
         <div className="masthead">
-          <span className="wordmark">{isWeekly ? "Delta · Weekly" : "Delta"}</span>
+          <span className="wordmark">{isWeekly ? "Diff · Weekly" : "Diff"}</span>
           {number != null && <span className="number">No. {String(number).padStart(3, "0")}</span>}
         </div>
         <h1 className="date">{editionDate(digest.date)}</h1>
@@ -333,6 +333,7 @@ export function Edition({
           {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
           <a href="/archive">Archive</a>
           {!states && <a href="/login">Sign in</a>}
+          <a href="/welcome">Nudge</a>
           <ThemeToggle />
         </p>
       </footer>

@@ -1,4 +1,4 @@
-# Design reference — Delta
+# Design reference — Diff (née Delta)
 
 Static mockups. Open in a browser; no server, no build.
 
@@ -36,19 +36,24 @@ and these disagree, the PRD wins.
 
 ## Identity (`icons/`)
 
-A drawn **D** with the accent dot in the bowl, on Prise's exact construction —
-1024 box, 224 radius, 40px strokes, 96px dot. Deliberately not a `.T`-style
-monogram: a `.D` next to `.T` reads as a parent variant, not a sibling product.
+A drawn **D** beside a **git diff gutter** — one line removed (`−`, muted), two
+added (`+`, accent) — on Prise's construction: 1024 box, 224 radius, 40px
+strokes. Chosen 2026-10-16 over the original accent-dot D (kept as
+`icon-dot.svg`): Delta is about change, and a diff is how engineers see change.
+The `+` marks use `#c08a72`, a lighter tint of the accent, because `#80513d` is
+too dim for a thin stroke on `#1a1a2e`; the dot was solid enough not to need it.
 
 | File | Use |
 |---|---|
-| `icon.svg` | app icon, 1024 |
+| `icon.svg` | app icon, 1024 — D + diff gutter |
+| `icon-dot.svg` | the original accent-dot D, superseded |
 | `icon-maskable.svg` | Android/PWA maskable, art inside the centre 80% |
 | `favicon.svg` | the plain dot, matching `favicon-dot.svg` in the brand folder |
 | `icon-dd.svg` | alternate two-D mark, unused unless the name goes back to two words |
 
-iOS ignores SVG for home-screen icons — at build step 6, export `icon.svg` to
-PNG at 180×180 for `apple-touch-icon` and 1024×1024 for maskable.
+iOS ignores SVG for home-screen icons — step 6 exports PNGs into `public/`:
+`apple-touch-icon.png` (180, from the full-bleed maskable art, since iOS rounds
+the corners itself), `icon-192.png`, `icon-512.png`, `icon-maskable.png` (1024).
 
 Manifest for step 6:
 

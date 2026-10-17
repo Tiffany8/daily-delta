@@ -1,5 +1,5 @@
 // The pipeline as an Inngest function (PRD §7):
-//   fetch → extract → select+write → validate → carry → persist   (notify: step 6)
+//   fetch → extract → select+write → validate → carry → persist → notify
 //
 // Each source is its own step.run so one 403 doesn't fail the run, and every
 // model call sits inside a durable step with automatic retry — the direct fix
@@ -12,6 +12,7 @@
 // only its compact candidate list, and a retry refetches the page it's about
 // to re-extract — which is what you want anyway.
 
+import { notifyEdition } from "../lib/push";
 import { NonRetriableError } from "inngest";
 import { inngest } from "./client";
 import { SOURCES } from "../pipeline/sources";
@@ -189,6 +190,15 @@ function makeDigestFunction(kind: DigestKind) {
       );
 
       const status = selection.digest.items.length === 0 ? "quiet" : "ok";
+
+      // notify (PRD §9.3): one push, body = the top headline. notifyEdition
+      // never throws; its outcome goes into runs.notes and the run proceeds.
+      const pushNote = await step.run("notify", () =>
+        notifyEdition({
+          kind,
+          headline: digest.items.find((i) => (i.carry_count ?? 0) === 0)?.headline ?? null,
+        })
+      );
       await step.run("close-run", () =>
         closeRun({
           runId,
@@ -201,6 +211,7 @@ function makeDigestFunction(kind: DigestKind) {
             `select attempts: ${selection.attempts}`,
             contentCounts(digest),
             ctx.thumbsNote,
+            pushNote,
             selection.warnings.length ? `warnings: ${selection.warnings.join(" | ")}` : "",
             digest.run_log ? `run_log: ${digest.run_log}` : "",
           ]
@@ -208,8 +219,6 @@ function makeDigestFunction(kind: DigestKind) {
             .join("\n"),
         })
       );
-
-      // notify — build step 6. A failed push must never block the run anyway.
 
       return { digestId, status, items: digest.items.length, costUsd, sourcesBad };
     }

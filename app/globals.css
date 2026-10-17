@@ -1,4 +1,4 @@
-/* Delta v2 — Scientific Clarity theme, tokens from PRD §9.5 (authoritative).
+/* Diff (née Delta) v2 — Scientific Clarity theme, tokens from PRD §9.5 (authoritative).
    The warm Lab Notebook palette is editorial-only per the DotTif brand guide. */
 
 :root {
@@ -1026,3 +1026,79 @@ button.theme-toggle {
 .quiz-step.next { margin-left: auto; }
 .quiz-step:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
 .quiz-end { margin-left: auto; font-family: var(--font-editorial), serif; font-style: italic; font-size: 14px; color: var(--body); }
+
+/* --- first run (design/first-run.html, PRD §9.2) --- */
+.fr { padding-top: 40px; }
+.fr-icon { display: block; border-radius: 12px; }
+.fr .page-title { margin-top: 20px; }
+.fr-lede { margin: 10px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--body); }
+.fr-steps { margin-top: 32px; display: flex; flex-direction: column; gap: 14px; }
+.fr-step {
+  padding: 18px 16px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+.fr-step.nudge { flex-direction: column; border: 1.5px solid var(--accent); }
+.fr-row { display: flex; gap: 13px; align-items: flex-start; }
+.fr-mark {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+}
+.fr-mark.done { background: var(--accent); color: var(--bg); }
+.fr-text { display: flex; flex-direction: column; gap: 5px; }
+.fr-text h2 { margin: 0; font-family: var(--font-body), sans-serif; font-size: 15.5px; font-weight: 600; color: var(--ink); }
+.fr-text p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--body); }
+.nudge-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--font-body), sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nudge-btn:disabled { opacity: 0.6; }
+.nudge-note, .nudge-on { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.nudge-on { color: var(--accent); font-weight: 500; }
+.fr-promise {
+  margin: 26px 0 0;
+  padding: 15px 16px;
+  border-left: 2px solid var(--accent-line);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.55;
+  color: var(--body);
+}
+.fr-skip {
+  margin-top: 28px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--body);
+  text-decoration: none;
+}
