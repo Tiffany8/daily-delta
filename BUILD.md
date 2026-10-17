@@ -118,6 +118,9 @@ Probed from a sandbox with narrower egress than Vercel. Re-check and update `SOU
 
 ## Deferred on purpose
 
+- **Open-sourcing it (her idea, 2026-10-16 — "not now").** So others can run their own. Needs: personal content split into templates (PROFILE.md, the tuned SOURCES.md, prompt passages that assume one reader); single-user assumptions named (one passphrase, one push subscriber, "her" in prompts/docs); a setup guide covering Vercel, Supabase, Inngest, AI Gateway and the optional xAI / VAPID / GitHub keys, ideally one command to create the schema; and a scan of git history for secrets or private notes before the repo goes public.
+- **Link peek cards — considered and dropped (2026-10-16).** A hover/long-press card on source links. Embedding the real page fails for most sources (they forbid framing), and a card of Diff's own notes duplicates the Read row's highlights. A reader view (fetched article text) would be the different, real version — with copyright questions.
+
 - **X/Twitter.** PRD §7.2 — priced and decided against for v1. Willison, HN and The Zvi already function as X aggregators at about a day's lag, and §2 says this isn't real-time. Revisit after a month with data from the run log.
 - **Audio.** Out of scope. `digests.audio_url` costs nothing to leave room for.
 - **Web-wide convergence via Exa/Parallel.** Convergence is Hacker-News-shaped today. Worth doing, not first.
