@@ -226,7 +226,7 @@ The JSON stored in `digests.data`. This is the contract between pipeline and rea
   "shipped": [ { "id", "line", "action", "sources" } ],
   "held":    [ { "id", "note", "url" } ],   // url added at step 4: without it, held was write-only — Sunday couldn't ground a citation for an item whose page had aged out of its fetch window
   "footer_note": "string | null",
-  "run_log": "string | null",
+  "run_log": { /* structured audit, 2026-10-16 — src/lib/runlog.ts */ } | null,   // was a free-text line; it grew 2k → 8.4k chars in 3 weeks (the model listed every decline, and each run was fed the last 8 logs). Now counts not lists, ≤6 notable declines, ≤4 standing issues; only standing_issues carry to the next run; shape problems warn, never fail. Older editions keep string logs.
 
   // weekly only
   "diagram": { "mode": "week|concept", "concept": "…", "alt", "caption", "svg" },

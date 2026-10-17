@@ -13,6 +13,7 @@
 // to re-extract — which is what you want anyway.
 
 import { notifyEdition } from "../lib/push";
+import { formatRunLog } from "../lib/runlog";
 import { NonRetriableError } from "inngest";
 import { inngest } from "./client";
 import { SOURCES } from "../pipeline/sources";
@@ -216,7 +217,7 @@ function makeDigestFunction(kind: DigestKind) {
             ctx.thumbsNote,
             pushNote,
             selection.warnings.length ? `warnings: ${selection.warnings.join(" | ")}` : "",
-            digest.run_log ? `run_log: ${digest.run_log}` : "",
+            formatRunLog(digest.run_log),
           ]
             .filter(Boolean)
             .join("\n"),

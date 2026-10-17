@@ -1,3 +1,4 @@
+import type { RunLog } from "./runlog";
 // The digest JSON contract (PRD §6, schema v1.1 as shipped).
 // digests.data is stored whole; these types describe it, they never reshape it.
 
@@ -115,7 +116,7 @@ export interface Digest {
   shipped: ShippedEntry[];
   held: HeldEntry[];
   footer_note: string | null;
-  run_log?: string | null;
+  run_log?: RunLog | string | null; // string = editions before 2026-10-16
   // weekly only
   diagram?: Diagram | null;
   quiz?: QuizQuestion[] | null;

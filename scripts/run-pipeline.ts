@@ -15,6 +15,7 @@ import { enrichThumbnails } from "../src/pipeline/enrich";
 import { startRun, persistDigest, closeRun, contentCounts } from "../src/pipeline/persist";
 import { validateDigest } from "../src/lib/validate";
 import { notifyEdition } from "../src/lib/push";
+import { formatRunLog } from "../src/lib/runlog";
 import { EXTRACT_MODEL, SELECT_MODEL } from "../src/pipeline/model";
 import type { Digest, DigestKind, Item } from "../src/lib/digest";
 
@@ -76,7 +77,7 @@ async function main() {
 
   console.log(`attempts: ${selection.attempts} · cost: $${costUsd.toFixed(4)} (extract ${EXTRACT_MODEL}, select ${SELECT_MODEL})`);
   if (selection.warnings.length) console.log(`warnings: ${selection.warnings.join(" | ")}`);
-  console.log(`run_log: ${digest.run_log ?? "(none)"}\n`);
+  console.log(`${formatRunLog(digest.run_log) || "run_log: (none)"}\n`);
 
   if (dryRun) {
     // thumbs are data URIs — elide for readability
@@ -100,7 +101,7 @@ async function main() {
       models: { extract: EXTRACT_MODEL, select: SELECT_MODEL },
       sourcesOk,
       sourcesBad,
-      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}\n${selection.thumbsNote ?? ""}\n${pushNote}${digest.run_log ? `\nrun_log: ${digest.run_log}` : ""}`,
+      notes: `manual run via scripts/run-pipeline.ts\nselect attempts: ${selection.attempts}\n${contentCounts(digest)}\n${selection.thumbsNote ?? ""}\n${pushNote}${digest.run_log ? `\n${formatRunLog(digest.run_log)}` : ""}`,
     });
     console.log(`persisted ${digestId} (${digest.items.length} items, ${(digest.shipped ?? []).length} shipped)`);
   }

@@ -3,6 +3,7 @@
 // pipeline_docs, and returns the digest JSON. validateDigest() failures are
 // fed back with the error text for up to two retries (PRD §6.1).
 
+import { RUN_LOG_SPEC, runLogWarnings, standingIssues } from "../lib/runlog";
 import { pool } from "../lib/db";
 import { validateDigest } from "../lib/validate";
 import type { Digest, DigestKind } from "../lib/digest";
@@ -47,7 +48,9 @@ async function recentDigests(): Promise<string> {
     })),
     shipped: (r.data.shipped ?? []).map((s: any) => s.line),
     held: (r.data.held ?? []).map((h: any) => h.id),
-    run_log: r.data.run_log ?? null,
+    // only standing issues carry over — whole logs fed back made the model
+    // re-litigate old declines and the log grew run over run
+    standing_issues: standingIssues(r.data.run_log),
   }));
   return JSON.stringify(compact, null, 1);
 }
@@ -140,7 +143,7 @@ const SCHEMA_SPEC = `## Exact output schema (v1.1 — every field name and shape
   "shipped": [ { "id": "kebab-id", "line": "one compact sentence", "action": null, "sources": [ { "name", "url", "date" } ] } ],
   "held":    [ { "id": "kebab-id", "note": "one line — what it is and why it can wait for Sunday", "url": "https://… (the source url, so Sunday can actually include it)" } ],
   "footer_note": null,
-  "run_log": "one audit line",
+  ${RUN_LOG_SPEC},
   "diagram": null, "quiz": null, "task": null   // null in THIS reply for both kinds — the weekly's diagram/quiz/task are written by a second pass
 }
 
@@ -309,7 +312,7 @@ Mechanical requirements (the validator enforces these):
   }.
 - Every URL you cite must be copied verbatim from the candidate bundle below.
 - Every sources[] entry needs "date" (YYYY-MM-DD) — copy the candidate's date. Never invent one; if a candidate shows no date, cite a dated source for the same story or pick a different candidate.
-- "run_log": one line per the prompt's run_log section, including which item (if any) was the unsignalled exploration pick.${
+- "run_log": the structured object in the schema — counts, not lists. Every new item appears in "primers"; name the exploration pick if there was one; list at most 6 notable declines and count the rest in "dupes_skipped". Carry forward a standing issue only if it is still true today.${
     opts.kind === "daily"
       ? `\n- "diagram": null, "quiz": null, "task": null — daily.`
       : `\n- "diagram": null, "quiz": null, "task": null — a second pass writes the weekly extras from your selection; return null for all three even where the prompt describes them.`
@@ -370,7 +373,12 @@ export function evaluateReply(ctx: SelectContext, text: string): Evaluation {
       errors.push(
         `item id(s) already used by a previous edition: ${dupes.join(", ")} — if this is the same story it's a repeat (drop it); if it's new coverage, use a fresh id`
       );
-    return { digest: errors.length ? null : (digest as Digest), errors, warnings: v.warnings };
+    // run_log shape is audited, never enforced — a run doesn't fail over its own log
+    return {
+      digest: errors.length ? null : (digest as Digest),
+      errors,
+      warnings: [...v.warnings, ...runLogWarnings(digest.run_log)],
+    };
   } catch (e) {
     return { digest: null, errors: [`reply was not parseable JSON: ${String(e).slice(0, 200)}`], warnings: [] };
   }
