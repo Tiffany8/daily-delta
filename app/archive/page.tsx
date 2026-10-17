@@ -68,6 +68,11 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
           </a>
         ))}
       </nav>
+      {editable && (
+        <p className="archive-hint">
+          Keep what you&rsquo;ve done something with: swipe a row left (or hover, on a laptop) and tap Keep.
+        </p>
+      )}
 
       <div className="archive-list">
         {weeks.map((week) => (
@@ -98,7 +103,7 @@ export default async function ArchivePage({ searchParams }: { searchParams: Prom
       <footer className="archive-foot">
         <p className="expiry-note">
           Anything you don&rsquo;t keep clears itself after 60 days.
-          {editable && " Swipe a row to keep or remove."}
+
         </p>
         <ThemeToggle />
       </footer>

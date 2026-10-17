@@ -106,6 +106,16 @@ export function ArchiveRow({
         </button>
       </div>
       {row}
+      {/* laptops: the same two actions on hover — swiping with a mouse isn't
+          discoverable (her review: Kept looked impossible to fill) */}
+      <span className="hover-actions">
+        <button type="button" onClick={toggleKeep}>
+          {kept ? "Unkeep" : "Keep"}
+        </button>
+        <button type="button" onClick={remove}>
+          Remove
+        </button>
+      </span>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export default async function KeptPage() {
       <h1 className="page-title">Kept</h1>
       <p className="kept-lede">
         {n === 0
-          ? "Nothing kept yet. Keep something from the archive once you've done something with it."
+          ? "Nothing kept yet. When something changes how you work, find it in the Archive, swipe it left (or hover, on a laptop) and tap Keep. It stays here for good, with a note on what it changed."
           : `${count} thing${n === 1 ? "" : "s"} you decided ${n === 1 ? "was" : "were"} worth finding again. Nothing here is waiting on you.`}
       </p>
       <div className="head-rule" />

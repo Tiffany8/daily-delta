@@ -1422,3 +1422,22 @@ p.sources a {
 .labs-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-body), sans-serif; font-size: 12px; color: var(--muted); }
 .labs-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .labs-year { font-family: var(--font-mono), monospace; font-size: 11px; color: var(--muted); }
+
+/* archive: discoverable Keep / Remove */
+.archive-hint { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.hover-actions { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .swipe .hover-actions {
+    position: absolute; right: 0; top: 0; bottom: 1px;
+    display: flex; align-items: center; gap: 6px;
+    padding-left: 12px; background: var(--bg);
+    opacity: 0; pointer-events: none; transition: opacity 0.12s ease;
+  }
+  .swipe:hover .hover-actions, .swipe:focus-within .hover-actions { opacity: 1; pointer-events: auto; }
+  .swipe:has(> .archive-row.kept) .hover-actions { background: var(--accent-soft); padding-right: 12px; }
+  .hover-actions button {
+    min-height: 30px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 15px; background: var(--card);
+    font-family: var(--font-body), sans-serif; font-size: 12px; color: var(--body); cursor: pointer;
+  }
+  .hover-actions button:first-child { border-color: var(--accent-line); color: var(--accent); }
+}
