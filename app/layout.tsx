@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { RegisterSW } from "@/components/Pwa";
+import { LabsFooter } from "@/components/LabsFooter";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         {children}
+        <LabsFooter />
         <RegisterSW />
       </body>
     </html>
