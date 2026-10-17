@@ -9,7 +9,7 @@ import { pool } from "./db";
 // The subject is the site URL rather than a mailto:, so no address goes to
 // the push services.
 
-const SUBJECT = process.env.VAPID_SUBJECT ?? "https://daily-delta-pearl.vercel.app";
+const SUBJECT = process.env.VAPID_SUBJECT ?? "https://diff.dottif.com";
 
 export function vapidPublicKey(): string | null {
   return process.env.VAPID_PUBLIC_KEY || null;
