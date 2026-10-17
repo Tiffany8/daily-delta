@@ -29,6 +29,24 @@ function inline(text: string): ReactNode[] {
   });
 }
 
+// The writing leads with significance (§4.3); the layout should show it. The
+// first sentence is set at full strength so a skim reads just the leads.
+// Conservative split: a sentence end followed by a capital, and a lead long
+// enough that "$1.70" or "U.S." can't cut it short.
+function splitLead(text: string): [string, string] {
+  const m = text.match(/^(.{40,}?[.!?])\s+(?=[A-Z"“'(])/);
+  return m ? [m[1], text.slice(m[0].length)] : [text, ""];
+}
+
+// Shipped lines sometimes arrive with a raw markdown list squeezed into one
+// line ("model: - 501B parameters - 23B active …"). Only when it clearly is
+// one (two or more " - " markers) does it become a "; " run.
+function unlist(text: string): string {
+  return (text.match(/\s-\s/g) ?? []).length >= 2
+    ? text.replace(/:\s*-\s+/, ": ").replace(/\s+-\s+/g, "; ")
+    : text;
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -45,6 +63,7 @@ function ActionRow({ action }: { action: Action }) {
         <summary>
           <span className="action-row change">
             <span className="label">
+              <span className="action-mark" aria-hidden="true">▸</span>
               Do it — {action.steps.length} step{action.steps.length === 1 ? "" : "s"} in {action.target}
             </span>
             {action.est_minutes != null && <span className="est">{action.est_minutes} min</span>}
@@ -58,12 +77,16 @@ function ActionRow({ action }: { action: Action }) {
       </details>
     );
   }
-  // read — neutral, no accent: reading is optional, the highlights carry it
+  // read and do-it share one look (her review: two colour schemes for one
+  // shape read as a styling mistake); the mark says which kind it is
   return (
     <details className="action-steps">
       <summary>
-        <span className="action-row">
-          <span className="label">Read — {hostOf(action.url)}</span>
+        <span className="action-row read">
+          <span className="label">
+            <span className="action-mark" aria-hidden="true">↗</span>
+            Read — {hostOf(action.url)}
+          </span>
           {action.est_minutes != null && <span className="est">{action.est_minutes} min</span>}
         </span>
       </summary>
@@ -105,7 +128,15 @@ function ItemBlock({
         {state && !inStillOpen && <DoneButton id={item.id} initial={state} />}
       </div>
       <h2>{item.headline}</h2>
-      <p className="why">{inline(item.why_it_matters)}</p>
+      {(() => {
+        const [lead, rest] = splitLead(unlist(item.why_it_matters));
+        return (
+          <p className="why">
+            <span className="lead">{inline(lead)}</span>
+            {rest && <> {inline(rest)}</>}
+          </p>
+        );
+      })()}
       {item.diagram && (
         <figure className="item-diagram">
           <div role="img" aria-label={item.diagram.alt} dangerouslySetInnerHTML={{ __html: item.diagram.svg }} />
@@ -138,13 +169,15 @@ function ItemBlock({
           mono register — controls signed in only (state is passed exactly
           when there is someone to write it) */}
       <div className="item-foot">
-        <div className="sources">
+        <p className="sources">
+          via{" "}
           {item.sources.map((s, i) => (
-            <a key={i} href={s.url}>
-              {s.name.toLowerCase()}
-            </a>
+            <span key={i}>
+              {i > 0 && " · "}
+              <a href={s.url}>{s.name.toLowerCase()}</a>
+            </span>
           ))}
-        </div>
+        </p>
         {state && <ThumbControls id={item.id} initial={state} />}
       </div>
     </article>
@@ -234,6 +267,7 @@ export function Edition({
   prev,
   next,
   states,
+  preview = false,
 }: {
   digest: Digest;
   number: number | null;
@@ -241,6 +275,8 @@ export function Edition({
   next: { id: string; date: string } | null;
   /** item_state by item id — present only when signed in */
   states?: Record<string, ItemState>;
+  /** an /admin preview: no reader footer (it offered "Sign in" to a signed-in admin) */
+  preview?: boolean;
 }) {
   const items = digest.items ?? [];
   const fresh = items.filter((it) => (it.carry_count ?? 0) === 0);
@@ -299,11 +335,13 @@ export function Edition({
       {(digest.shipped ?? []).length > 0 && (
         <section className="section">
           <span className="section-label">Also shipped</span>
-          {digest.shipped.map((s, i) => (
-            <p key={i} className="shipped-line">
-              {inline(s.line)}
-            </p>
-          ))}
+          <ul className="shipped-list">
+            {digest.shipped.map((s, i) => (
+              <li key={i} className="shipped-line">
+                {inline(unlist(s.line))}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -345,11 +383,11 @@ export function Edition({
       {digest.footer_note && (
         <section className="section" style={{ borderBottom: "none" }}>
           <span className="section-label">Run note</span>
-          <p className="held-line">{inline(digest.footer_note)}</p>
+          <p className="run-note">{inline(digest.footer_note)}</p>
         </section>
       )}
 
-      <footer className="page-footer">
+      {!preview && <footer className="page-footer">
         <p className="note nav-links">
           {prev && <a href={`/d/${prev.id}`}>‹ {prev.date.slice(5)}</a>}
           {next && <a href={`/d/${next.id}`}>{next.date.slice(5)} ›</a>}
@@ -363,7 +401,7 @@ export function Edition({
           {states && <a href="/admin">Admin</a>}
           <ThemeToggle />
         </p>
-      </footer>
+      </footer>}
       {states && (
         <SeenMarker ids={items.filter((it) => states[it.id]?.mastery === "unseen").map((it) => it.id)} />
       )}

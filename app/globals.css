@@ -1292,3 +1292,64 @@ a.tag-chip { text-decoration: none; }
 .tab-flag { color: var(--accent); text-transform: none; letter-spacing: 0; }
 .admin .admin-section:first-of-type { margin-top: 20px; }
 .preview-bar .admin-note { flex-basis: 100%; }
+
+/* ===== polish pass, 2026-10-16 (her design review) ===== */
+
+/* 1. read and do-it: one look; the clay mark says which kind */
+.action-row.change { border-color: var(--rule); }
+.action-row .label, .action-row.change .label { color: var(--ink); display: inline-flex; align-items: baseline; gap: 8px; }
+.action-row.change .est { color: var(--muted); }
+.action-mark { color: var(--accent); font-size: 14px; line-height: 1; width: 14px; display: inline-block; text-align: center; transition: transform 0.15s ease; }
+details.action-steps[open] .action-row.change .action-mark { transform: rotate(90deg); }
+details.action-steps[open] > summary .action-row { border-color: var(--accent-line); }
+
+/* 2. the lead sentence at full strength; the rest a step quieter */
+.item .why { color: var(--muted); }
+.item .why .lead { color: var(--ink); }
+
+/* 3. sources: one quiet line of plain type */
+.item-foot .sources, p.sources {
+  margin: 0;
+  display: block;
+  font-family: var(--font-body), sans-serif;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+p.sources a {
+  color: var(--body);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-line);
+}
+
+/* 4. footer links in plain type — mono is for metadata */
+.page-footer a {
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--body);
+  border-bottom-color: var(--rule);
+}
+.page-footer .nav-links { gap: 12px; flex-wrap: wrap; }
+
+/* 5. below the items: compact and quieter than the items */
+.shipped-list { margin: 0; padding-left: 14px; display: flex; flex-direction: column; gap: 7px; }
+.shipped-list .shipped-line { font-size: 13px; line-height: 1.45; color: var(--body); }
+.shipped-list .shipped-line::marker { color: var(--muted); }
+.held-line { font-size: 12.5px; }
+.run-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+/* skills: topic headings that read as headings, not as more rows */
+.skill-topic { margin-top: 30px; }
+.skill-topic .week-label {
+  margin: 0 0 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ink);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: capitalize;
+  color: var(--ink);
+}

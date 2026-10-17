@@ -51,7 +51,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           )}
         </div>
       </div>
-      {p.digest && <Edition digest={p.digest} number={null} prev={null} next={null} />}
+      {p.digest && <Edition digest={p.digest} number={null} prev={null} next={null} preview />}
     </>
   );
 }
