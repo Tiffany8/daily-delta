@@ -119,15 +119,16 @@ export default async function AdminPage() {
       <section className="admin-section">
         <span className="section-label">Pipeline docs</span>
         <p className="admin-note">
-          What the select model reads. Git is the record — <code>npm run seed:docs</code> overwrites these from the
-          repo — so an edit here is live at the next run, and shows as drift until it&rsquo;s committed.
+          The instructions Diff&rsquo;s AI follows each morning. Edits here take effect at the next run. The
+          official copies live in the code repo; when those are next copied in, an edit made only here is
+          replaced — so a doc marked &ldquo;edited&rdquo; still needs saving back to the repo to keep it.
         </p>
         {docs.map((d) => (
           <details key={d.key} className="doc-row">
             <summary>
               <span className="doc-key">{d.key}</span>
               <span className={`doc-drift${d.matchesRepo === false ? " drift" : ""}`}>
-                {d.matchesRepo == null ? "repo copy unavailable" : d.matchesRepo ? "matches git" : "edited — differs from git"}
+                {d.matchesRepo == null ? "repo copy unavailable" : d.matchesRepo ? "same as the repo" : "edited here — not in the repo yet"}
               </span>
               <span className="run-meta">{d.markdown.length.toLocaleString()} chars</span>
             </summary>
@@ -138,7 +139,7 @@ export default async function AdminPage() {
                 <button type="submit">Save</button>
                 {d.matchesRepo === false && (
                   <button type="submit" formAction={revertDocAction} className="secondary">
-                    Revert to git
+                    Undo edits (use the repo version)
                   </button>
                 )}
               </div>
