@@ -31,7 +31,9 @@ export type Op =
   | { op: "done"; id: string; on: boolean }
   | { op: "keep"; id: string; on: boolean }
   | { op: "note"; id: string; note: string }
-  | { op: "remove"; id: string; on: boolean };
+  | { op: "remove"; id: string; on: boolean }
+  | { op: "quiz"; id: string; correct: boolean }
+  | { op: "task"; ids: string[] };
 
 const REASONS = new Set(["useful", "interesting", "well_made"]);
 const ID = /^[a-z0-9][a-z0-9-]{0,120}$/;
@@ -42,10 +44,13 @@ export function parseOp(body: any): Op | null {
   const id = typeof body.id === "string" && ID.test(body.id) ? body.id : null;
   const on = body.on === true;
   switch (body.op) {
-    case "seen": {
+    case "seen":
+    case "task": {
       const ids = Array.isArray(body.ids) ? body.ids.filter((x: unknown) => typeof x === "string" && ID.test(x)) : [];
-      return ids.length && ids.length <= 50 ? { op: "seen", ids } : null;
+      return ids.length && ids.length <= 50 ? { op: body.op, ids } : null;
     }
+    case "quiz":
+      return id && typeof body.correct === "boolean" ? { op: "quiz", id, correct: body.correct } : null;
     case "thumb":
     case "done":
     case "keep":
@@ -117,6 +122,19 @@ export async function applyOp(op: Op): Promise<number> {
         `update item_state set kept_note = nullif($2, ''), updated_at = now()
          where item_id = $1 and kept`,
         [op.id, op.note]
+      );
+    case "quiz":
+      // §9.4: correct → verified; wrong → back to seen, which returns it to
+      // carry-forward. No score is kept anywhere — only the item's state.
+      return q(
+        `update item_state set mastery = $2, updated_at = now() where item_id = $1`,
+        [op.id, op.correct ? "verified" : "seen"]
+      );
+    case "task":
+      // the weekly task's verifies[] (§4.6, §8): doing it verifies its items
+      return q(
+        `update item_state set mastery = 'verified', updated_at = now() where item_id = any($1::text[])`,
+        [op.ids]
       );
     case "remove":
       // not a delete — the item stays in its edition (§8.1)

@@ -96,7 +96,7 @@ Diagram with explicit `mode` (`week` vs `concept`), five-question quiz, the task
 
 **Stop after:** one real Sunday edition.
 
-**Notes:**
+**Notes:** Interactive quiz built early, 2026-10-16, at her request (she wanted it for the 10/18 weekly); **skills map not started.** Signed in, `/weekly` renders a one-question-at-a-time quiz per `design/weekly.html` — "2 of 5" plus a thin bar, which is position, never a score (§4.6: no score history, no streaks). MC grades client-side against the stored answer; short answers POST to `/api/quiz`, where `src/lib/grade.ts` grades the idea against the item's own content + the stored reference answer + explanation and explains why in 2–4 sentences. Verdicts correct / partly / incorrect; only correct verifies, anything else sends the item back to `seen` (§9.4 — returns it to carry-forward). Grader is `anthropic/claude-sonnet-5.5` (`GRADE_MODEL`): ~2–3s a grade, where she's waiting on the tap; tested on the 9/27 short question with a correct paraphrase (→ correct), a surface answer (→ incorrect, explains it restated the anecdote), and a wrong one (→ incorrect, and corrected a false claim in it). What she answered is remembered in localStorage per edition (a convenience only — item states are the record, server-side). The task card gets **Mark done**, verifying its `verifies[]` items. Signed out, the old read-only quiz with reveal. MC answer placement was already spread by Patch 2's seeded shuffle — verified in prod: 9/13 b,b,b and 9/20 a,a,a before the fix, 9/27 b,d,c after. Not verified end-to-end: a signed-in grade writing `item_state` — same reason as step 5; first real grade is hers.
 
 ---
 

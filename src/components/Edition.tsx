@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Digest, Item, Action } from "@/lib/digest";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ItemControls, SeenMarker } from "@/components/ItemControls";
+import { Quiz, TaskDone } from "@/components/Quiz";
 import type { ItemState } from "@/lib/state";
 
 // One renderer with variants per section (PRD §13.4) — v1's single function
@@ -144,7 +145,7 @@ function QuietDay() {
   );
 }
 
-function Weekly({ digest }: { digest: Digest }) {
+function Weekly({ digest, interactive }: { digest: Digest; interactive: boolean }) {
   const d = digest.diagram;
   return (
     <>
@@ -158,7 +159,9 @@ function Weekly({ digest }: { digest: Digest }) {
           <p className="caption" dangerouslySetInnerHTML={{ __html: d.caption }} />
         </div>
       )}
-      {(digest.quiz ?? []).length > 0 && (
+      {/* signed in: the graded quiz; signed out: read-only with reveal */}
+      {interactive && (digest.quiz ?? []).length > 0 && <Quiz digestId={digest.id} questions={digest.quiz!} />}
+      {!interactive && (digest.quiz ?? []).length > 0 && (
         <div className="quiz-block">
           <span className="section-label">Check yourself</span>
           {digest.quiz!.map((q, i) => (
@@ -199,6 +202,7 @@ function Weekly({ digest }: { digest: Digest }) {
             ))}
           </ol>
           {digest.task.keeps && <p className="keeps">Leaves behind: {digest.task.keeps}</p>}
+          {interactive && <TaskDone verifies={digest.task.verifies ?? []} />}
         </div>
       )}
     </>
@@ -264,7 +268,7 @@ export function Edition({
       </main>
 
       {/* items first, then the synthesis of them — diagram, quiz, task (PRD §4.6 order) */}
-      {isWeekly && <Weekly digest={digest} />}
+      {isWeekly && <Weekly digest={digest} interactive={!!states} />}
 
       {(digest.shipped ?? []).length > 0 && (
         <section className="section">

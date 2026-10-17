@@ -113,3 +113,19 @@ export async function getKeptItems(): Promise<KeptRow[]> {
   `);
   return rows;
 }
+
+/** One item's content from the edition it first appeared in — the source
+ *  material a short-answer grade is checked against. */
+export async function getItemContent(itemId: string): Promise<Record<string, any> | null> {
+  const { rows } = await pool.query(
+    `select it.item from item_state s
+     join digests d on d.id = s.first_seen
+     cross join lateral (
+       select i as item from jsonb_array_elements(d.data->'items') i
+       where i->>'id' = s.item_id limit 1
+     ) it
+     where s.item_id = $1`,
+    [itemId]
+  );
+  return rows[0]?.item ?? null;
+}
