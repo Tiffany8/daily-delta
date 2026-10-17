@@ -6,12 +6,12 @@
 type Stage = { name: string; lines: string[]; model?: boolean; phase?: string; weekly?: boolean };
 
 const STAGES: Stage[] = [
-  { phase: "Extract", name: "Fetch", lines: ["~48 sources in parallel, one durable step each", "RSS, sitemaps, HN, arXiv, HF, YouTube, X"] },
+  { phase: "Extract", name: "Fetch", lines: ["~48 sources in parallel, a step each", "RSS, sitemaps, HN, arXiv, HF, YouTube, X"] },
   { name: "Extract", model: true, lines: ["Haiku 5.5 turns pages into dated candidates", "stops the run if most extracts fail"] },
   { phase: "Transform", name: "Carry", lines: ["code picks up to 4 unfinished items", "for Still open"] },
   { name: "Build context", lines: ["candidates, last 8 editions, skills map,", "held items, instructions, thumbs*"] },
   { name: "Select + write", model: true, lines: ["Opus 5.5, thinking streamed", "120 s of silence = hung; 720 s = too slow"] },
-  { name: "Validate", lines: ["schema, content rules, every URL was fetched", "fails: errors go back to the model, up to 2x"] },
+  { name: "Validate", lines: ["schema, content rules, URLs were fetched", "fails: errors back to the model, up to 2x"] },
   { name: "Weekly pass", model: true, weekly: true, lines: ["Sundays: diagram, 5-question quiz, task", "answer positions shuffled in code"] },
   { phase: "Load", name: "Assemble", lines: ["new + carried items, source-health note,", "thumbnails embedded"] },
   { name: "Save", lines: ["digests, item_state, concepts"] },
@@ -39,7 +39,7 @@ function PipelineDiagram() {
   const sel = placed.find((p) => p.name === "Select + write")!;
   const val = placed.find((p) => p.name === "Validate")!;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The pipeline, stage by stage" className="how-svg">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The pipeline, stage by stage" className="how-svg how-tall">
       <defs>
         <marker id="hw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="var(--muted)" />
@@ -103,6 +103,128 @@ function PipelineDiagram() {
   );
 }
 
+// Laptop version: three columns, Extract → Transform → Load, left to right.
+function PipelineDiagramWide() {
+  const CW = 300, GAP = 30, X0 = 16, Y0 = 34;
+  const colX = [X0, X0 + CW + GAP, X0 + 2 * (CW + GAP)];
+  const groups: { phase: string; stages: Stage[] }[] = [];
+  for (const st of STAGES) {
+    if (st.phase) groups.push({ phase: st.phase, stages: [] });
+    groups.at(-1)!.stages.push(st);
+  }
+  type P = Stage & { x: number; y: number; h: number };
+  const cols: P[][] = groups.map((g, ci) => {
+    let y = Y0;
+    return g.stages.map((st) => {
+      const h = 24 + st.lines.length * 16;
+      const at = { ...st, x: colX.at(ci)!, y, h };
+      y += h + 22;
+      return at;
+    });
+  });
+  const all = cols.flat();
+  const H = Math.max(...all.map((p) => p.y + p.h)) + 46;
+  const W = colX.at(2)! + CW + 16;
+  const find = (n: string) => all.find((p) => p.name === n)!;
+  const ext = find("Extract"), carry = find("Carry"), sel = find("Select + write"), val = find("Validate");
+  const wk = find("Weekly pass"), asm = find("Assemble");
+  const mid = (p: P) => p.y + p.h / 2;
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="The pipeline: extract, transform, load" className="how-svg how-wide">
+      <defs>
+        <marker id="hww-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--muted)" />
+        </marker>
+      </defs>
+      {groups.map((g, ci) => (
+        <text key={g.phase} x={colX.at(ci)} y={18} className="how-phase">
+          {g.phase}
+        </text>
+      ))}
+      {cols.map((col) =>
+        col.map((p, i) => {
+          const next = col.at(i + 1);
+          return (
+            <g key={p.name}>
+              <rect
+                x={p.x}
+                y={p.y}
+                width={CW}
+                height={p.h}
+                rx="8"
+                fill={p.model ? "var(--accent-soft)" : "var(--card)"}
+                stroke={p.model ? "var(--accent)" : "var(--rule)"}
+                strokeWidth={p.model ? 1.6 : 1.2}
+                strokeDasharray={p.weekly ? "5 4" : undefined}
+              />
+              <text x={p.x + PAD} y={p.y + 20} className="how-name">
+                {p.name}
+              </text>
+              {p.lines.map((l, j) => (
+                <text key={j} x={p.x + PAD} y={p.y + 36 + j * 16} className="how-line">
+                  {l}
+                </text>
+              ))}
+              {next && (
+                <path d={`M${p.x + CW / 2} ${p.y + p.h}V${next.y - 2}`} stroke="var(--muted)" strokeWidth="1.2" fill="none" markerEnd="url(#hww-arrow)" />
+              )}
+            </g>
+          );
+        })
+      )}
+      {/* extract → transform, transform → load */}
+      <path d={`M${ext.x + CW} ${mid(ext)}H${ext.x + CW + 12}V${mid(carry)}H${carry.x - 2}`} stroke="var(--muted)" strokeWidth="1.2" fill="none" markerEnd="url(#hww-arrow)" />
+      <path d={`M${wk.x + CW} ${mid(wk)}H${wk.x + CW + 15}V${mid(asm)}H${asm.x - 2}`} stroke="var(--muted)" strokeWidth="1.2" fill="none" markerEnd="url(#hww-arrow)" />
+      {/* validation failure loops back to select+write, on the column's left */}
+      <path d={`M${val.x} ${mid(val)}H${val.x - 14}V${mid(sel)}H${sel.x - 2}`} stroke="var(--accent)" strokeWidth="1.2" fill="none" markerEnd="url(#hww-arrow)" />
+      <text x={X0} y={H - 20} className="how-line">
+        Clay = a model call · dashed = Sundays only · everything else is code
+      </text>
+      <text x={X0} y={H - 4} className="how-line">
+        * thumbs are withheld every other weekday (exploration days)
+      </text>
+    </svg>
+  );
+}
+
+// Laptop version of the loop: one row across, the feedback underneath.
+function LoopDiagramWide() {
+  const box = (x: number, y: number, w: number, name: string, a: string, b: string, main = false) => (
+    <g>
+      <rect x={x} y={y} width={w} height={62} rx="8" fill={main ? "var(--accent-soft)" : "var(--card)"} stroke={main ? "var(--accent)" : "var(--rule)"} strokeWidth={main ? 1.6 : 1.2} />
+      <text x={x + PAD} y={y + 20} className="how-name">{name}</text>
+      <text x={x + PAD} y={y + 36} className="how-line">{a}</text>
+      <text x={x + PAD} y={y + 52} className="how-line">{b}</text>
+    </g>
+  );
+  const arrow = (d: string, accent = false) => (
+    <path d={d} stroke={accent ? "var(--accent)" : "var(--muted)"} strokeWidth="1.2" fill="none" markerEnd="url(#lw-arrow)" />
+  );
+  return (
+    <svg viewBox="0 0 960 236" role="img" aria-label="Every tap flows back into the next run" className="how-svg how-wide">
+      <defs>
+        <marker id="lw-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0 0L10 5L0 10z" fill="var(--muted)" />
+        </marker>
+      </defs>
+      {box(16, 16, 210, "Sources", "~48 feeds and sites", "fetched 6:30am ET, weekdays")}
+      {arrow("M226 47H258")}
+      {box(260, 16, 210, "Pipeline", "extract, select, write, validate", "the only part that calls models", true)}
+      {arrow("M470 47H502")}
+      {box(504, 16, 210, "Edition", "three new items + Still open", "Sundays: quiz and task")}
+      {arrow("M714 47H746")}
+      {box(748, 16, 196, "Reader app", "thumbs + reason, Done,", "quiz answers")}
+      {arrow("M846 78V158")}
+      <text x="856" y="122" className="how-line">every tap</text>
+      {box(504, 160, 440, "What Diff learns", "reading state, thumbs, skills map", "seen, acted, proven, missed")}
+      {arrow("M504 191H400V80", true)}
+      <text x="410" y="122" className="how-line">ranks picks, aims the quiz</text>
+      {box(16, 160, 230, "Instructions", "prompt, sources, profile", "draft, preview, commit")}
+      {arrow("M246 191H300V80")}
+    </svg>
+  );
+}
+
 function LoopDiagram() {
   // the whole system at a glance, stacked for a phone: four boxes down, the
   // feedback path back up the right side, instructions in from the left
@@ -133,7 +255,7 @@ function LoopDiagram() {
     <path d={d} stroke={accent ? "var(--accent)" : "var(--muted)"} strokeWidth="1.2" fill="none" markerEnd="url(#lp-arrow)" />
   );
   return (
-    <svg viewBox="0 0 380 520" role="img" aria-label="Every tap flows back into the next run" className="how-svg">
+    <svg viewBox="0 0 380 520" role="img" aria-label="Every tap flows back into the next run" className="how-svg how-tall">
       <defs>
         <marker id="lp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="var(--muted)" />
@@ -171,6 +293,7 @@ export function HowItWorks() {
 
       <h2 className="how-h">At a glance</h2>
       <LoopDiagram />
+      <LoopDiagramWide />
 
       <h2 className="how-h">The pipeline, stage by stage</h2>
       <p className="how-p">
@@ -178,6 +301,7 @@ export function HowItWorks() {
         the same path and fails in the same places. Each stage is its own retried step on Inngest.
       </p>
       <PipelineDiagram />
+      <PipelineDiagramWide />
 
       <h2 className="how-h">What each tap changes</h2>
       <p className="how-p">Feedback ranks; it never excludes. There is no downvote and no dismiss.</p>

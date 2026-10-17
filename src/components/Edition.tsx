@@ -396,6 +396,7 @@ export function Edition({
           {isWeekly ? <a href="/">Today</a> : <a href="/weekly">Weekly</a>}
           <a href="/archive">Archive</a>
           <a href="/skills">Skills</a>
+          <a href="/how">How it works</a>
           {!states && <a href="/login">Sign in</a>}
           <a href="/welcome">Nudge</a>
           {states && <a href="/admin">Admin</a>}
