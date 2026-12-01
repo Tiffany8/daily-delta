@@ -5,18 +5,20 @@ import { getEdition, getKeptItems, getLatestDaily, getLatestWeekly } from "@/lib
 import { getConcepts, type ConceptRow } from "@/lib/skills";
 import type { Digest, Item } from "@/lib/digest";
 import { applyOp, getStates, parseOp, type Op } from "@/lib/state";
+import { activeWorkUpdates, addWorkUpdate, removeWorkUpdate } from "@/lib/workUpdates";
 
 // Diff as an MCP server (BUILD "Ideas": an MCP server for Diff). Claude —
 // Code, desktop, claude.ai — connects and gets *her* history and taste: what
 // Diff said, what shipped, what she kept, what she's learned but not tried.
 // Not article fetching; any session can search the web.
 //
-// Writes are mark_done and keep, and nothing else yet. Both go through
+// Item writes are mark_done and keep. Both go through
 // parseOp/applyOp, the same path as the reader's Done and Keep buttons, so
 // an MCP write can do nothing a tap can't. No thumb tool: a thumb Claude
 // infers is taste she didn't express, and thumbs feed selection (PRD §8.0b).
 // No quiz tool: a self-graded check would inflate "verified". Work updates
-// wait on the design question in BUILD.md.
+// (log / list / forget) are the one write the morning run reads; see
+// src/lib/workUpdates.ts for what they may and may not do.
 //
 // An MCP server offers three things, and Diff uses all three:
 //   tools     — functions the model decides to call ("search what Diff said about X")
@@ -111,7 +113,7 @@ async function profileMarkdown(): Promise<string> {
 
 export function buildServer(): McpServer {
   const server = new McpServer(
-    { name: "diff", version: "0.3.0" },
+    { name: "diff", version: "0.4.0" },
     {
       // Sent to the client on connect; Claude reads it before deciding which tool to use.
       instructions:
@@ -342,6 +344,46 @@ export function buildServer(): McpServer {
     },
     async ({ id, keep, note }) =>
       keep && note !== undefined ? write({ op: "keep", id, on: true }, { op: "note", id, note }) : write({ op: "keep", id, on: keep })
+  );
+
+  server.registerTool(
+    "log_work_update",
+    {
+      title: "Log a work update",
+      description:
+        "Save a short dated note about what the reader is working on now (max 280 chars), e.g. 'moving the protocol router's retrieval to a vector store'. " +
+        "Diff's morning run reads unexpired notes to pick and frame items; it may say 'you mentioned…' but never treats a note as fact. Notes fade after 3 weeks. " +
+        "The note leaves this session for Diff's database and the model that writes the digest: describe the work in general terms only. No code, names of customers or colleagues, secrets, or confidential details. " +
+        "Call only when the reader asks to log something; show them the exact text you saved.",
+      inputSchema: {
+        text: z.string().min(3).max(280),
+        context: z.string().max(40).optional().describe("which part of their work, e.g. 'Super.com, platform' or 'DotTif Labs'"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    },
+    async ({ text, context }) => json(await addWorkUpdate(text, context))
+  );
+
+  server.registerTool(
+    "list_work_updates",
+    {
+      title: "Work updates",
+      description: "The unexpired work updates, newest first: exactly what tomorrow's run will see.",
+      inputSchema: {},
+      annotations: { readOnlyHint: true },
+    },
+    async () => json(await activeWorkUpdates())
+  );
+
+  server.registerTool(
+    "forget_work_update",
+    {
+      title: "Forget a work update",
+      description: "Delete one work update by id (from list_work_updates), e.g. one logged by mistake or no longer true. Only when the reader asks.",
+      inputSchema: { id: z.string().uuid() },
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id }) => json({ id, removed: await removeWorkUpdate(id) })
   );
 
   // The profile is both a tool and a resource. A resource is something the
