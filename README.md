@@ -33,6 +33,25 @@ direct host is IPv6-only. `?sslmode=require` in `DATABASE_URL` is stripped by
 `src/lib/db.ts` and applied as `ssl: {rejectUnauthorized: false}` — pg treats
 the URL param as verify-full and rejects the pooler's cert.
 
+## MCP server (`/api/mcp`)
+
+Diff as an MCP server, so a Claude session can read her history with it:
+latest edition, search across every item, Kept shelf, skills map, "what to
+try" (unproven concepts with their change steps), PROFILE.md as a resource,
+and a `practice` prompt. Code: `src/mcp/server.ts` (tools, resource, prompt),
+`app/api/mcp/route.ts` (transport + auth). Read-only so far.
+
+Streamable HTTP, stateless (a fresh server per request), plain-JSON replies.
+**Auth is a bearer token in `DIFF_MCP_TOKEN` (≥ 24 chars)**, separate from the
+reader passphrase so it can be rotated alone; unset means every call is 401.
+Generate one with `openssl rand -base64 32`, set it in Vercel, then:
+
+    claude mcp add --transport http --scope user diff \
+      https://<deployment>/api/mcp --header "Authorization: Bearer <token>"
+
+claude.ai / desktop custom connectors don't take a header; they want OAuth,
+which isn't built.
+
 ## Pipeline (build step 3)
 
 Ordinary code calling model APIs at fixed points — no agent loop:
