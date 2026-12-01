@@ -11,17 +11,24 @@ export const dynamic = "force-dynamic";
 // tool here is a self-contained read, so there's nothing to remember between
 // calls, and stateless survives serverless instances coming and going.
 //
-// Auth: a bearer token in DIFF_MCP_TOKEN, separate from the reader passphrase
-// so it can be revoked on its own. Claude Code sends it as a header.
+// Auth: bearer tokens, separate from the reader passphrase so they can be
+// revoked on their own. One per device: DIFF_MCP_TOKEN, plus any
+// DIFF_MCP_TOKEN_<NAME> (e.g. _WORK). Deleting one env var and redeploying
+// cuts off that device alone. Claude Code and Codex send it as a header;
 // claude.ai connectors need OAuth instead, which isn't built yet.
 
+function tokens(): string[] {
+  return Object.entries(process.env)
+    .filter(([k, v]) => /^DIFF_MCP_TOKEN(_[A-Z0-9]+)?$/.test(k) && !!v && v.length >= 24)
+    .map(([, v]) => v as string);
+}
+
 function authorized(req: Request): boolean {
-  const expected = process.env.DIFF_MCP_TOKEN;
-  if (!expected || expected.length < 24) return false;
   const got = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
-  // hash both sides so the comparison is constant-time regardless of length
+  // hash both sides so the comparison is constant-time regardless of length;
+  // check every token rather than stopping at a match
   const h = (s: string) => createHash("sha256").update(s).digest();
-  return timingSafeEqual(h(got), h(expected));
+  return tokens().reduce((ok, t) => timingSafeEqual(h(got), h(t)) || ok, false);
 }
 
 async function handle(req: Request): Promise<Response> {

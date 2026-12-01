@@ -55,8 +55,11 @@ client; prompts and resources depend on the client (Claude Code lists the
 prompt as `/mcp__diff__practice`), which is why the profile is a tool too.
 
 Streamable HTTP, stateless (a fresh server per request), plain-JSON replies.
-**Auth is a bearer token in `DIFF_MCP_TOKEN` (≥ 24 chars)**, separate from the
-reader passphrase so it can be rotated alone; unset means every call is 401.
+**Auth is a bearer token per device (≥ 24 chars):** `DIFF_MCP_TOKEN`, plus any
+`DIFF_MCP_TOKEN_<NAME>` (e.g. `DIFF_MCP_TOKEN_WORK`). They are separate from the
+reader passphrase. Removing one env var and redeploying revokes that device
+alone; with none set, every call is 401. Every token can read everything the
+tools expose.
 Generate one with `openssl rand -base64 32`, set it in Vercel, then:
 
     # Claude Code
