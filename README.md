@@ -35,8 +35,7 @@ the URL param as verify-full and rejects the pooler's cert.
 
 ## MCP server (`/api/mcp`)
 
-Exposes Diff to any MCP client (Claude Code, Codex, Cursor, …). Read-only so
-far. Code: `src/mcp/server.ts` (tools, resource, prompt),
+Exposes Diff to any MCP client (Claude Code, Codex, Cursor, …). Code: `src/mcp/server.ts` (tools, resource, prompt),
 `app/api/mcp/route.ts` (transport + auth).
 
 | Tool | Returns |
@@ -49,6 +48,14 @@ far. Code: `src/mcp/server.ts` (tools, resource, prompt),
 | `get_kept` | The Kept shelf with notes |
 | `get_skills_map` | Concepts by state (seen / acted / verified / missed), counts only |
 | `get_profile` | PROFILE.md, everything Diff knows about the reader's work |
+| `mark_done` | **Write.** Same as the reader's Done button: stops the carry, concept counts as acted on |
+| `keep` | **Write.** Same as Keep, with an optional one-line note (≤ 280 chars) |
+
+Writes go through `parseOp`/`applyOp` (`src/lib/state.ts`), the reader's own
+validation and SQL, so an MCP call can do nothing a tap can't. There is
+deliberately no thumb tool (an inferred thumb would feed selection with taste
+the reader never expressed) and no quiz tool (self-graded answers would
+inflate "verified").
 
 Also a `diff://profile` resource and a `practice` prompt. Tools work in every
 client; prompts and resources depend on the client (Claude Code lists the
@@ -59,7 +66,7 @@ Streamable HTTP, stateless (a fresh server per request), plain-JSON replies.
 `DIFF_MCP_TOKEN_<NAME>` (e.g. `DIFF_MCP_TOKEN_WORK`). They are separate from the
 reader passphrase. Removing one env var and redeploying revokes that device
 alone; with none set, every call is 401. Every token can read everything the
-tools expose.
+tools expose and use both write tools.
 Generate one with `openssl rand -base64 32`, set it in Vercel, then:
 
     # Claude Code
