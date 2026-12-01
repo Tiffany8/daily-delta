@@ -90,7 +90,8 @@ function edition(id: string, number: number, d: Digest) {
     number,
     kind: d.type,
     date: d.date,
-    items: d.items.map((it) => fullItem(it, id)),
+    // carried items repeat from earlier days and sit outside the three-item cap (PRD §4)
+    items: d.items.map((it) => ({ ...fullItem(it, id), carried: it.carry_count > 0 })),
     shipped: d.shipped?.map((s) => ({ line: s.line, sources: s.sources })) ?? [],
     footer_note: d.footer_note,
     ...(d.type === "weekly" ? { task: d.task ?? null } : {}),
@@ -110,7 +111,7 @@ export function buildServer(): McpServer {
     {
       // Sent to the client on connect; Claude reads it before deciding which tool to use.
       instructions:
-        "Diff is a personal AI/engineering digest: up to three items each weekday, plus a weekly, plus a 'shipped' list of releases and deprecations. " +
+        "Diff is a personal AI/engineering digest: up to three new items each weekday (plus up to four carried over, marked carried), a weekly, and a 'shipped' list of releases and deprecations. " +
         "These tools read the reader's history with it: what Diff published, what shipped, what they kept, and what they've learned but not tried. " +
         "Start with search or recent_changes (short rows), then get_item for the one you need. Use web search for anything Diff never covered. " +
         "Diff knows only what get_profile says about the reader's work. When the code in front of you disagrees with Diff, trust the code.",
