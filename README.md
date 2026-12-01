@@ -35,10 +35,10 @@ the URL param as verify-full and rejects the pooler's cert.
 
 ## MCP server (`/api/mcp`)
 
-Diff as an MCP server, so a Claude session can read her history with it:
-latest edition, search across every item, Kept shelf, skills map, "what to
-try" (unproven concepts with their change steps), PROFILE.md as a resource,
-and a `practice` prompt. Code: `src/mcp/server.ts` (tools, resource, prompt),
+Exposes Diff to MCP clients (Claude Code, Claude Desktop, claude.ai): the
+latest edition, keyword search across every published item, the Kept shelf,
+the skills map, "what to try" (unproven concepts with their change steps),
+PROFILE.md as a resource, and a `practice` prompt. Code: `src/mcp/server.ts` (tools, resource, prompt),
 `app/api/mcp/route.ts` (transport + auth). Read-only so far.
 
 Streamable HTTP, stateless (a fresh server per request), plain-JSON replies.
