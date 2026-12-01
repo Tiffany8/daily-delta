@@ -5,6 +5,7 @@
 
 import { RUN_LOG_SPEC, runLogWarnings, standingIssues } from "../lib/runlog";
 import { quizReviewPool, selectSkillsSection } from "../lib/skills";
+import { workUpdatesSection } from "../lib/workUpdates";
 import { pool } from "../lib/db";
 import { validateDigest } from "../lib/validate";
 import type { Digest, DigestKind } from "../lib/digest";
@@ -247,7 +248,7 @@ export async function buildSelectContext(opts: {
   carriedIds: string[];
   docsOverride?: Record<string, string>;
 }): Promise<SelectContext> {
-  const [docs, recent, thumbsJson, existingIds, held, exploring, skills] = await Promise.all([
+  const [docs, recent, thumbsJson, existingIds, held, exploring, skills, workUpdates] = await Promise.all([
     loadDocs(opts.docsOverride),
     recentDigests(),
     thumbs(),
@@ -255,6 +256,7 @@ export async function buildSelectContext(opts: {
     opts.kind === "weekly" ? heldThisWeek(opts.date) : Promise.resolve([]),
     isExplorationRun(opts.kind, opts.date),
     selectSkillsSection(),
+    workUpdatesSection(opts.date), // never throws: a failure costs the section, not the run
   ]);
   const thumbsSection = exploring
     ? "Withheld this run — this is an exploration run (§8.0b). Choose every item on the two axes alone; there is no thumb signal to rank by. In run_log, say this was an exploration run."
@@ -333,7 +335,7 @@ ${recent}
 ## Skills map (what she has seen, acted on, and proven)
 
 ${skills}
-
+${workUpdates ? `\n${workUpdates}` : ""}
 ## Thumbs (ranking signal only — never exclusionary)
 
 ${thumbsSection}

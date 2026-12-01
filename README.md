@@ -50,10 +50,20 @@ Exposes Diff to any MCP client (Claude Code, Codex, Cursor, …). Code: `src/mcp
 | `get_profile` | PROFILE.md, everything Diff knows about the reader's work |
 | `mark_done` | **Write.** Same as the reader's Done button: stops the carry, concept counts as acted on |
 | `keep` | **Write.** Same as Keep, with an optional one-line note (≤ 280 chars) |
+| `log_work_update` | **Write.** A dated note on current work (≤ 280 chars) that the morning run reads |
+| `list_work_updates` | The unexpired notes: exactly what the next run sees |
+| `forget_work_update` | **Write.** Delete one note |
 
 Writes go through `parseOp`/`applyOp` (`src/lib/state.ts`), the reader's own
 validation and SQL, so an MCP call can do nothing a tap can't. There is
-deliberately no thumb tool (an inferred thumb would feed selection with taste
+Work updates (`work_updates`, migration `20261201000000`) are the one write
+the pipeline reads: the select stage gets up to 10 unexpired notes beside
+PROFILE.md. They steer selection and may be referred to conditionally ("you
+mentioned…") but are never asserted as fact, and they expire after 21 days. A
+fact worth keeping belongs in PROFILE.md. The read is fail-soft: if it errors,
+the run proceeds without the section. With no notes the prompt is unchanged.
+
+There is deliberately no thumb tool (an inferred thumb would feed selection with taste
 the reader never expressed) and no quiz tool (self-graded answers would
 inflate "verified").
 
@@ -66,7 +76,7 @@ Streamable HTTP, stateless (a fresh server per request), plain-JSON replies.
 `DIFF_MCP_TOKEN_<NAME>` (e.g. `DIFF_MCP_TOKEN_WORK`). They are separate from the
 reader passphrase. Removing one env var and redeploying revokes that device
 alone; with none set, every call is 401. Every token can read everything the
-tools expose and use both write tools.
+tools expose and use every write tool.
 Generate one with `openssl rand -base64 32`, set it in Vercel, then:
 
     # Claude Code
