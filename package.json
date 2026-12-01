@@ -13,13 +13,15 @@
     "backfill:concepts": "tsx scripts/backfill-concepts.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "ai": "^5.0.261",
     "inngest": "^3.54.2",
     "next": "^15.5.0",
     "pg": "^8.13.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
