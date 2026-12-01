@@ -4,15 +4,19 @@ import { pool } from "@/lib/db";
 import { getEdition, getKeptItems, getLatestDaily, getLatestWeekly } from "@/lib/queries";
 import { getConcepts, type ConceptRow } from "@/lib/skills";
 import type { Digest, Item } from "@/lib/digest";
+import { applyOp, getStates, parseOp, type Op } from "@/lib/state";
 
 // Diff as an MCP server (BUILD "Ideas": an MCP server for Diff). Claude —
 // Code, desktop, claude.ai — connects and gets *her* history and taste: what
 // Diff said, what shipped, what she kept, what she's learned but not tried.
 // Not article fetching; any session can search the web.
 //
-// Read-only so far. Writes (mark done, keep with a note, work updates) wait
-// on the design question in BUILD.md: a work update would be a second trusted
-// source beside PROFILE.md, and a work session would be writing into it.
+// Writes are mark_done and keep, and nothing else yet. Both go through
+// parseOp/applyOp, the same path as the reader's Done and Keep buttons, so
+// an MCP write can do nothing a tap can't. No thumb tool: a thumb Claude
+// infers is taste she didn't express, and thumbs feed selection (PRD §8.0b).
+// No quiz tool: a self-graded check would inflate "verified". Work updates
+// wait on the design question in BUILD.md.
 //
 // An MCP server offers three things, and Diff uses all three:
 //   tools     — functions the model decides to call ("search what Diff said about X")
@@ -107,7 +111,7 @@ async function profileMarkdown(): Promise<string> {
 
 export function buildServer(): McpServer {
   const server = new McpServer(
-    { name: "diff", version: "0.2.0" },
+    { name: "diff", version: "0.3.0" },
     {
       // Sent to the client on connect; Claude reads it before deciding which tool to use.
       instructions:
@@ -291,6 +295,53 @@ export function buildServer(): McpServer {
           .filter((c) => !state || c.state === state)
           .map((c) => ({ name: c.name, topic: c.topic, state: c.state, due: c.due, items: c.items.length }))
       )
+  );
+
+  /** Validate with the reader's own parser, apply, and report the item's state after. */
+  async function write(...bodies: Record<string, unknown>[]) {
+    const ops = bodies.map(parseOp);
+    if (ops.some((o) => !o)) return json({ error: "invalid item id or value" });
+    let changed = 0;
+    for (const op of ops as Op[]) changed += await applyOp(op);
+    const id = bodies[0].id as string;
+    const state = (await getStates([id]))[id];
+    return json(state ? { id, changed: changed > 0, state } : { error: `no item ${id}` });
+  }
+
+  server.registerTool(
+    "mark_done",
+    {
+      title: "Mark done",
+      description:
+        "Mark an item done, exactly like the Done button in the reader: it stops carrying forward and its concept counts as acted on (not proven). " +
+        "Call only when the reader says they did it, or confirms after you walked them through its steps. Never infer it. done=false undoes.",
+      inputSchema: {
+        id: z.string().describe("item id, from search, get_edition or what_to_try"),
+        done: z.boolean().default(true),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id, done }) => write({ op: "done", id, on: done })
+  );
+
+  server.registerTool(
+    "keep",
+    {
+      title: "Keep",
+      description:
+        "Put an item on the Kept shelf (exempt from expiry), like the Keep button, optionally with a one-line note (max 280 chars) on why it was worth keeping. " +
+        "A good note is past tense and says what it changed: 'adopted cache breakpoints in the protocol router'. " +
+        "The note leaves the session for Diff's database: no code, secrets, customer data or anything confidential. " +
+        "Call only when the reader asks. keep=false takes it off the shelf.",
+      inputSchema: {
+        id: z.string().describe("item id"),
+        keep: z.boolean().default(true),
+        note: z.string().max(280).optional(),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    },
+    async ({ id, keep, note }) =>
+      keep && note !== undefined ? write({ op: "keep", id, on: true }, { op: "note", id, note }) : write({ op: "keep", id, on: keep })
   );
 
   // The profile is both a tool and a resource. A resource is something the
