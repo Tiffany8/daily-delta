@@ -35,22 +35,40 @@ the URL param as verify-full and rejects the pooler's cert.
 
 ## MCP server (`/api/mcp`)
 
-Exposes Diff to MCP clients (Claude Code, Claude Desktop, claude.ai): the
-latest edition, keyword search across every published item, the Kept shelf,
-the skills map, "what to try" (unproven concepts with their change steps),
-PROFILE.md as a resource, and a `practice` prompt. Code: `src/mcp/server.ts` (tools, resource, prompt),
-`app/api/mcp/route.ts` (transport + auth). Read-only so far.
+Exposes Diff to any MCP client (Claude Code, Codex, Cursor, …). Read-only so
+far. Code: `src/mcp/server.ts` (tools, resource, prompt),
+`app/api/mcp/route.ts` (transport + auth).
+
+| Tool | Returns |
+|---|---|
+| `search` | Short rows of items and shipped lines matching every keyword |
+| `get_item` | One item in full: primer, sources, change steps with before/after |
+| `get_edition` | A whole edition by id, or the latest daily/weekly |
+| `recent_changes` | Shipped lines (releases, deprecations, API changes) from the last N days |
+| `what_to_try` | Items with change steps not yet done, plus the profile |
+| `get_kept` | The Kept shelf with notes |
+| `get_skills_map` | Concepts by state (seen / acted / verified / missed), counts only |
+| `get_profile` | PROFILE.md, everything Diff knows about the reader's work |
+
+Also a `diff://profile` resource and a `practice` prompt. Tools work in every
+client; prompts and resources depend on the client (Claude Code lists the
+prompt as `/mcp__diff__practice`), which is why the profile is a tool too.
 
 Streamable HTTP, stateless (a fresh server per request), plain-JSON replies.
 **Auth is a bearer token in `DIFF_MCP_TOKEN` (≥ 24 chars)**, separate from the
 reader passphrase so it can be rotated alone; unset means every call is 401.
 Generate one with `openssl rand -base64 32`, set it in Vercel, then:
 
+    # Claude Code
     claude mcp add --transport http --scope user diff \
       https://<deployment>/api/mcp --header "Authorization: Bearer <token>"
 
-claude.ai / desktop custom connectors don't take a header; they want OAuth,
-which isn't built.
+    # Codex (reads the token from the environment at connect time)
+    codex mcp add diff --url https://<deployment>/api/mcp \
+      --bearer-token-env-var DIFF_MCP_TOKEN
+
+claude.ai / Claude Desktop custom connectors don't take a header; they want
+OAuth, which isn't built.
 
 ## Pipeline (build step 3)
 
